@@ -1,12 +1,12 @@
 # Firmware: build and test steps
 
-Board: Adafruit Feather ESP32 V2 · IMU: Adafruit ICM-20948 (I2C 0x69) · piezo disc on the frame · LiPo.
+Board: Adafruit Feather ESP32 V2 · IMU: SparkFun Micro 6DoF BMI270 (I2C 0x68, Qwiic) — an ICM-20948 also works, `imu.py` detects which one is connected · piezo on the frame · LiPo.
 
 ## 1. Wiring
 
 | From | To | Notes |
 |---|---|---|
-| ICM-20948 STEMMA QT | Feather STEMMA QT port | 300 mm cable. Port power is switched by GPIO 2 (the code turns it on). |
+| BMI270 Qwiic / header pins | Feather STEMMA QT port | STEMMA QT = Qwiic. Using header pins: black GND, red 3V, blue SDA, yellow SCL. Port power is switched by GPIO 2 (the code turns it on). |
 | Piezo red (+) | 10 kΩ (R3) → A2 / GPIO34 | Series resistor limits current into the pin |
 | Piezo black (−) | GND | |
 | 1 MΩ (R1) | 3V → A2 node | Bias divider: holds A2 at ~1.65 V |
@@ -23,7 +23,8 @@ Status LED (GPIO13) and the user button (GPIO38) are on the board already.
    `import ulab` — if it works you get the fast FFT; if not, the code falls back to a
    pure-Python FFT (slower but fine). Only reflash if you want ulab.
 2. `cp config.example.py config.py`, then set Wi-Fi, `SERVER_URL`, `PLAYER`.
-3. Copy everything: `mpremote cp *.py :` and `mpremote cp tests/*.py :`
+3. Copy everything: `mpremote cp *.py :`, `mpremote cp tests/*.py :` and
+   **`mpremote cp bmi270_config.bin :`** (the BMI270 won't start without it)
    (or use Thonny's upload).
 
 ## 3. Bench tests (in order, before touching main.py)
@@ -32,8 +33,8 @@ Stop `main.py` with Ctrl-C if it's running, then in the REPL:
 
 | Test | Run | Pass when |
 |---|---|---|
-| I2C | `import i2c_scan` | prints `['0x69']` |
-| IMU | `import imu_test` | flat on table: az ≈ 1.0, gyro ≈ 0; rotating the board changes gyro |
+| I2C | `import i2c_scan` | prints `['0x68']` (BMI270) or `['0x69']` (ICM-20948) |
+| IMU | `import imu_test` | prints which chip it found; flat on table: one accel axis ≈ ±1.0, gyro ≈ 0; rotating the board changes gyro |
 | Piezo | `import piezo_test` | rest level ~1900–2200; tapping the frame gives peaks of several hundred |
 | FFT | `import tap_test` | taps print band energies; string-center taps vs frame taps look different |
 

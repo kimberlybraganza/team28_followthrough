@@ -68,7 +68,7 @@
     },
     "features": {
       "type": "object",
-      "description": "Piezo FFT features, used for retraining and debugging",
+      "description": "Piezo FFT features and gyro direction at peak; used by the models, for retraining and debugging",
       "properties": {
         "band_50_150": {
           "type": "number"
@@ -80,6 +80,16 @@
           "type": "number"
         },
         "decay_ms": {
+          "type": "number"
+        },
+        "gx_n": {
+          "type": "number",
+          "description": "gyro x at peak / peak magnitude"
+        },
+        "gy_n": {
+          "type": "number"
+        },
+        "gz_n": {
           "type": "number"
         }
       }

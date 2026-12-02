@@ -5,8 +5,8 @@
 <div class="card"><div class="big" id="cons">–</div>Swing consistency</div>
 <div class="card" id="stats"></div>
 <div class="card"><canvas id="speed"></canvas></div>
-<div class="card"><b>Ask your coach</b><textarea id="q" rows="2">How did I do and what should I work on?</textarea>
-<button onclick="ask()">Ask</button><p id="a"></p></div>
+<div class="card"><b>LLM coach</b><textarea id="q" rows="2">How did I do and what should I work on?</textarea>
+<button onclick="ask()">Ask</button><p id="a"></p><p id="check" class="check"></p></div>
 <script>
 const sid = {{ sid }}, device = new URLSearchParams(location.search).get('device') || 'racket-01';
 fetch(`/api/sessions/${sid}?device=${device}`).then(r=>r.json()).then(d=>{
@@ -19,9 +19,15 @@ fetch(`/api/sessions/${sid}?device=${device}`).then(r=>r.json()).then(d=>{
     data:{labels:d.shots.map((_,i)=>i+1), datasets:[{label:'Swing speed (°/s)', data:d.shots.map(x=>x.swing_speed_dps), borderColor:'#5F7400'}]}});
 });
 function ask(){
-  document.getElementById('a').textContent='Thinking…';
+  document.getElementById('a').textContent='Thinking…'; document.getElementById('check').textContent='';
   fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({question:document.getElementById('q').value, session_id:sid, device_id:device})})
-  .then(r=>r.json()).then(d=>document.getElementById('a').textContent=d.answer);
+  .then(r=>r.json()).then(d=>{
+    document.getElementById('a').textContent=d.answer;
+    const c=document.getElementById('check');
+    if(d.grounded){c.textContent='✓ LLM coach · numbers checked against your data';c.style.color='#2e7d32';}
+    else if((d.unsupported_numbers||[]).length){c.textContent='⚠ Could not verify: '+d.unsupported_numbers.join(', ');c.style.color='#c62828';}
+    else{c.textContent='';}
+  });
 }
 </script></body></html>

@@ -25,7 +25,7 @@ def ask(question, session_id=None, device_id="racket-01", max_turns=5):
                                       tools=tools.TOOL_SPECS, messages=messages)
         if resp.stop_reason != "tool_use":
             text = "".join(b.text for b in resp.content if b.type == "text")
-            g = grounding.check(text, results)
+            g = grounding.check(text, results + [n["text"] for n in notes])
             return {"answer": text, "sources": [n["source"] for n in notes], **g}
         messages.append({"role": "assistant", "content": resp.content})
         outputs = []

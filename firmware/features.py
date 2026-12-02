@@ -93,12 +93,22 @@ def swing_features(hist, accel_peak_g, swing_start_dps=300):
     swing_speed_dps = peak gyro magnitude
     swing_ms        = time from when the gyro first passed swing_start_dps
                       (in the run leading up to impact) until impact
+    gx_n, gy_n, gz_n = gyro axes at the peak, divided by the peak magnitude (-1..1).
+                      They say WHICH WAY the racket was rotating, which is what
+                      separates forehand from backhand and serve.
     """
     if not hist:
-        return {"swing_speed_dps": 0.0, "peak_accel_g": accel_peak_g, "swing_ms": 0}
+        return {"swing_speed_dps": 0.0, "peak_accel_g": accel_peak_g, "swing_ms": 0,
+                "gx_n": 0.0, "gy_n": 0.0, "gz_n": 0.0}
     mags = [math.sqrt(h[1] * h[1] + h[2] * h[2] + h[3] * h[3]) for h in hist]
+    k = 0
+    for n in range(len(mags)):
+        if mags[n] > mags[k]:
+            k = n
+    peak = mags[k] or 1.0
     start = len(hist) - 1
     while start > 0 and mags[start - 1] >= swing_start_dps:
         start -= 1
     swing_ms = hist[-1][0] - hist[start][0] if mags[-1] >= swing_start_dps else 0
-    return {"swing_speed_dps": max(mags), "peak_accel_g": accel_peak_g, "swing_ms": swing_ms}
+    return {"swing_speed_dps": mags[k], "peak_accel_g": accel_peak_g, "swing_ms": swing_ms,
+            "gx_n": hist[k][1] / peak, "gy_n": hist[k][2] / peak, "gz_n": hist[k][3] / peak}

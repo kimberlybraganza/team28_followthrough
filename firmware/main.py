@@ -10,7 +10,7 @@ import json
 from machine import I2C, Pin
 
 import config
-from imu import ICM20948
+from imu import open_imu
 from piezo import Piezo
 import features
 import models
@@ -27,7 +27,7 @@ time.sleep_ms(50)
 led = Pin(config.LED_PIN, Pin.OUT, value=0)
 button = Pin(config.BUTTON_PIN, Pin.IN)         # GPIO38: no internal pull, board has one
 i2c = I2C(0, sda=Pin(config.I2C_SDA), scl=Pin(config.I2C_SCL), freq=400000)
-imu = ICM20948(i2c)
+imu = open_imu(i2c)                            # BMI270 or ICM-20948, auto-detected
 piezo = Piezo(config.PIEZO_PIN)                 # calibrates: keep racket still at boot
 
 
@@ -67,7 +67,8 @@ def handle_shot(first, hist, session_id):
         "swing_speed_dps": round(s["swing_speed_dps"], 1),
         "peak_accel_g": round(s["peak_accel_g"], 2),
         "swing_ms": s["swing_ms"], "contact": contact, "contact_conf": cc,
-        "features": {k: round(v, 4) for k, v in f.items()},
+        "features": {k: round(v, 4) for k, v in
+                     list(f.items()) + [("gx_n", s["gx_n"]), ("gy_n", s["gy_n"]), ("gz_n", s["gz_n"])]},
     }
     if config.MODE == "collect":
         shot["raw"] = {
