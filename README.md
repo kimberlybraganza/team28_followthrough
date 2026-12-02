@@ -1,4 +1,4 @@
-# Follow Through — Swing smarter
+# Follow Through 
 
 EECS E4764 AIoT · Team 28 · Kimberly Braganza · Gigi Davila · Yuhui Liu
 
