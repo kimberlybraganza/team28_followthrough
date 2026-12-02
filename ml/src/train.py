@@ -31,6 +31,10 @@ def load(folder):
 
 
 def fit(rows, feats, label):
+    rows = [r for r in rows if r.get(label) not in (None, "unknown", "none")]
+    if not rows:
+        print("no labeled rows for", label)
+        return None
     X = [[r[f] for f in feats] for r in rows]
     y = [r[label] for r in rows]
     groups = [r["player"] for r in rows]
@@ -50,6 +54,8 @@ if __name__ == "__main__":
     print(len(rows), "labeled shots")
     models = {"stroke": (fit(rows, STROKE_FEATS, "stroke"), STROKE_FEATS),
               "contact": (fit(rows, CONTACT_FEATS, "contact"), CONTACT_FEATS)}
+    if None in (models["stroke"][0], models["contact"][0]):
+        raise SystemExit("need both stroke-labeled and contact-labeled data")
     with open("results/models.pkl", "wb") as f:
         pickle.dump(models, f)
     print("saved results/models.pkl")

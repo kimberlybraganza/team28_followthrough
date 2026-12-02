@@ -1,33 +1,62 @@
-"""Main loop: sample IMU -> detect impact -> piezo FFT -> classify -> log -> upload."""
+"""Main loop.
+
+Tight loop reads the piezo every pass (~fast) and the IMU every 10 ms.
+A piezo spike = possible impact -> capture 128 ms of vibration immediately,
+check the gyro history for a real swing, compute features, classify, log.
+Button: press to start a session, press again to stop and upload.
+"""
 import time
+import json
 from machine import I2C, Pin
 
 import config
 from imu import ICM20948
 from piezo import Piezo
-from impact import ImpactDetector, mag
 import features
 import models
 import logger
 import net
 
-GYRO_HISTORY = 50          # ~0.5 s of gyro before impact at ~100 Hz
+IMU_EVERY_MS = 10          # ~100 Hz IMU
+HIST_N = 80                # ~0.8 s of IMU history before impact
+STATE_FILE = "state.json"
 
-led = Pin(config.LED_PIN, Pin.OUT)
-button = Pin(config.BUTTON_PIN, Pin.IN, Pin.PULL_UP)
+# --- hardware ---
+Pin(config.I2C_POWER_PIN, Pin.OUT, value=1)     # turn on STEMMA QT power
+time.sleep_ms(50)
+led = Pin(config.LED_PIN, Pin.OUT, value=0)
+button = Pin(config.BUTTON_PIN, Pin.IN)         # GPIO38: no internal pull, board has one
 i2c = I2C(0, sda=Pin(config.I2C_SDA), scl=Pin(config.I2C_SCL), freq=400000)
 imu = ICM20948(i2c)
-piezo = Piezo(config.PIEZO_PIN)
-detector = ImpactDetector(config.IMPACT_ACCEL_G, config.REFRACTORY_MS)
-
-session_id = 0
-recording = False
+piezo = Piezo(config.PIEZO_PIN)                 # calibrates: keep racket still at boot
 
 
-def handle_shot(gyro_hist, accel):
-    vib = piezo.window()                       # grab vibration right after impact
+def load_session():
+    try:
+        with open(STATE_FILE) as f:
+            return json.load(f)["session_id"]
+    except (OSError, ValueError, KeyError):
+        return 0
+
+
+def save_session(n):
+    with open(STATE_FILE, "w") as f:
+        json.dump({"session_id": n}, f)
+
+
+def blink(n, ms=80):
+    for _ in range(n):
+        led.value(1); time.sleep_ms(ms); led.value(0); time.sleep_ms(ms)
+
+
+def handle_shot(first, hist, session_id):
+    a, g = imu.read()                           # IMU read AT the impact (~0.3 ms) for the accel peak
+    vib = piezo.capture(first)                  # then 128 ms of vibration
+    accel_peak = max([features_mag(a)] + [h[4] for h in hist[-5:]])
+    s = features.swing_features(hist, accel_peak, config.SWING_START_DPS)
+    if config.REQUIRE_SWING and s["swing_speed_dps"] < config.SWING_START_DPS:
+        return False                            # bump or tap, not a shot
     f = features.piezo_features(vib)
-    s = features.swing_features(gyro_hist, mag(accel), len(gyro_hist) * 10)
     allf = dict(f)
     allf.update(s)
     stroke, sc = models.classify_stroke(allf)
@@ -35,44 +64,92 @@ def handle_shot(gyro_hist, accel):
     shot = {
         "session_id": session_id, "device_id": config.DEVICE_ID, "t_ms": time.ticks_ms(),
         "stroke": stroke, "stroke_conf": sc,
-        "swing_speed_dps": s["swing_speed_dps"], "peak_accel_g": s["peak_accel_g"],
-        "swing_ms": s["swing_ms"], "contact": contact, "contact_conf": cc, "features": f,
+        "swing_speed_dps": round(s["swing_speed_dps"], 1),
+        "peak_accel_g": round(s["peak_accel_g"], 2),
+        "swing_ms": s["swing_ms"], "contact": contact, "contact_conf": cc,
+        "features": {k: round(v, 4) for k, v in f.items()},
     }
     if config.MODE == "collect":
-        shot["raw"] = {"gyro": gyro_hist, "piezo": vib}
+        shot["raw"] = {
+            "player": config.PLAYER,
+            "label_stroke": config.LABEL_STROKE,
+            "label_contact": config.LABEL_CONTACT,
+            "imu": [[h[0] - hist[0][0], round(h[1]), round(h[2]), round(h[3]), round(h[4], 2)]
+                    for h in hist] if hist else [],
+            "piezo": vib,
+        }
     logger.append(shot)
-    led.value(1); time.sleep_ms(80); led.value(0)
+    led.value(1); time.sleep_ms(60); led.value(0)
+    print(stroke, contact, shot["swing_speed_dps"], "dps")
+    return True
+
+
+def features_mag(a):
+    return (a[0] * a[0] + a[1] * a[1] + a[2] * a[2]) ** 0.5
 
 
 def sync():
-    if net.connect(config.WIFI_SSID, config.WIFI_PASSWORD):
-        if net.upload(config.SERVER_URL, logger.read_all()):
-            logger.clear()
-            print("uploaded")
+    lines = logger.read_lines()
+    if not lines:
+        print("nothing to upload")
+        return
+    led.value(1)
+    if not net.connect(config.WIFI_SSID, config.WIFI_PASSWORD):
+        led.value(0)
+        print("no wifi; shots stay on flash")
+        blink(5, 50)
+        return
+    failed = net.upload_lines(config.SERVER_URL, lines, config.UPLOAD_BATCH)
+    logger.rewrite(failed)
+    net.disconnect()
+    led.value(0)
+    print("uploaded", len(lines) - len(failed), "failed", len(failed))
+    blink(2 if not failed else 5)
+
+
+def wait_release():
+    while button.value() == 0:
+        time.sleep_ms(10)
+    time.sleep_ms(50)                           # debounce
 
 
 def loop():
-    global session_id, recording
-    gyro_hist = []
+    session_id = load_session()
+    recording = False
+    hist = []
+    last_imu = time.ticks_ms()
+    last_hit = time.ticks_add(time.ticks_ms(), -10000)
+    print("ready, %d shots waiting. Press button to start." % logger.count())
     while True:
-        if button.value() == 0:                # press = start/stop session
+        if button.value() == 0:
+            wait_release()
             recording = not recording
             if recording:
                 session_id += 1
+                save_session(session_id)
+                hist = []
+                print("session", session_id, "started")
+                blink(1, 300)
             else:
-                sync()                         # upload when the session ends
-            time.sleep_ms(400)
+                print("session", session_id, "stopped")
+                sync()
         if not recording:
-            time.sleep_ms(50)
+            time.sleep_ms(20)
             continue
-        a, g = imu.read()
-        gyro_hist.append(g)
-        if len(gyro_hist) > GYRO_HISTORY:
-            gyro_hist.pop(0)
-        if detector.check(a):
-            handle_shot(list(gyro_hist), a)
-            gyro_hist = []
-        time.sleep_ms(10)
+
+        now = time.ticks_ms()
+        if time.ticks_diff(now, last_imu) >= IMU_EVERY_MS:
+            last_imu = now
+            a, g = imu.read()
+            hist.append((now, g[0], g[1], g[2], features_mag(a)))
+            if len(hist) > HIST_N:
+                hist.pop(0)
+
+        p = piezo.read()
+        if abs(p) > config.PIEZO_TRIGGER and time.ticks_diff(now, last_hit) > config.REFRACTORY_MS:
+            if handle_shot(p, list(hist), session_id):
+                last_hit = time.ticks_ms()
+                hist = []
 
 
 loop()

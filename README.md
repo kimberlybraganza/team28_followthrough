@@ -31,10 +31,7 @@ python tests/post_fake_shots.py http://localhost:8000   # sends sample shots
 Open `http://<VM-IP>:8000/` on a phone.
 
 ### Firmware
-1. Flash MicroPython (with ulab if you want the FFT) onto the Feather ESP32 V2.
-2. `cp firmware/config.example.py firmware/config.py` and fill in Wi-Fi and the server URL.
-3. Copy `firmware/*.py` to the board (e.g. `mpremote cp firmware/*.py :`).
-4. Run `tests/i2c_scan.py` first: you should see `0x69` (the ICM-20948).
+See `firmware/README.md` for wiring, flashing, bench tests and on-court tuning.
 
 ### ML
 ```bash

@@ -21,7 +21,15 @@ def piezo_features(window):
     return feats
 
 
-def swing_features(gyro_hist, accel_peak_g, swing_ms):
-    g = np.asarray(gyro_hist, dtype=float)
-    speed = float(np.max(np.linalg.norm(g, axis=1))) if len(g) else 0.0
-    return {"swing_speed_dps": speed, "peak_accel_g": accel_peak_g, "swing_ms": swing_ms}
+def swing_features(hist, accel_peak_g, swing_start_dps=300):
+    """hist rows: [t_ms, gx, gy, gz, accel_mag] (the 'imu' list in a collect-mode shot).
+    Same rules as firmware/features.py."""
+    h = np.asarray(hist, dtype=float)
+    if len(h) == 0:
+        return {"swing_speed_dps": 0.0, "peak_accel_g": accel_peak_g, "swing_ms": 0}
+    mags = np.linalg.norm(h[:, 1:4], axis=1)
+    start = len(h) - 1
+    while start > 0 and mags[start - 1] >= swing_start_dps:
+        start -= 1
+    swing_ms = int(h[-1, 0] - h[start, 0]) if mags[-1] >= swing_start_dps else 0
+    return {"swing_speed_dps": float(mags.max()), "peak_accel_g": accel_peak_g, "swing_ms": swing_ms}

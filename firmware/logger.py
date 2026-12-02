@@ -1,4 +1,6 @@
-"""Offline shot log on flash: one JSON line per shot, cleared after a successful upload."""
+"""Offline shot log on flash: one JSON line per shot.
+
+Lines are kept as strings (not parsed) so uploads don't need much RAM."""
 import json
 
 PATH = "shots.jsonl"
@@ -9,14 +11,20 @@ def append(shot):
         f.write(json.dumps(shot) + "\n")
 
 
-def read_all():
+def read_lines():
     try:
         with open(PATH) as f:
-            return [json.loads(line) for line in f if line.strip()]
+            return [line.strip() for line in f if line.strip()]
     except OSError:
         return []
 
 
-def clear():
-    with open(PATH, "w"):
-        pass
+def rewrite(lines):
+    """Keep only these lines (the ones that failed to upload)."""
+    with open(PATH, "w") as f:
+        for line in lines:
+            f.write(line + "\n")
+
+
+def count():
+    return len(read_lines())

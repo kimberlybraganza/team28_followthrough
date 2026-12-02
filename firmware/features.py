@@ -1,7 +1,8 @@
 """Feature extraction on the ESP32.
 
 KEEP IN SYNC with ml/src/features.py: same bands, same math.
-Uses ulab's FFT if the firmware has it, otherwise a slow pure-Python DFT for testing.
+Uses ulab's FFT if the firmware has it, otherwise a pure-Python radix-2 FFT
+(~tens of ms for 256 points on the ESP32, fast enough between shots).
 """
 import math
 
@@ -15,28 +16,67 @@ except ImportError:
     HAVE_ULAB = False
 
 
-def _spectrum(x):
+def _fft_py(x):
+    """In-place iterative radix-2 FFT. len(x) must be a power of 2."""
+    n = len(x)
+    re = [float(v) for v in x]
+    im = [0.0] * n
+    j = 0
+    for i in range(1, n):                       # bit-reversal permutation
+        bit = n >> 1
+        while j & bit:
+            j ^= bit
+            bit >>= 1
+        j |= bit
+        if i < j:
+            re[i], re[j] = re[j], re[i]
+    size = 2
+    while size <= n:
+        half = size // 2
+        ang = -2 * math.pi / size
+        wr, wi = math.cos(ang), math.sin(ang)
+        for start in range(0, n, size):
+            cr, ci = 1.0, 0.0
+            for k in range(half):
+                a = start + k
+                b = a + half
+                tr = cr * re[b] - ci * im[b]
+                ti = cr * im[b] + ci * re[b]
+                re[b] = re[a] - tr
+                im[b] = im[a] - ti
+                re[a] += tr
+                im[a] += ti
+                cr, ci = cr * wr - ci * wi, cr * wi + ci * wr
+        size *= 2
+    return re, im
+
+
+def _power(x):
+    """Power spectrum |X[k]|^2 for k = 0 .. n/2-1."""
     n = len(x)
     if HAVE_ULAB:
-        re, im = np.fft.fft(np.array(x, dtype=np.float))
-        return [math.sqrt(re[k] ** 2 + im[k] ** 2) for k in range(n // 2)]
-    out = []
-    for k in range(n // 2):  # slow fallback, fine for bench tests only
-        r = sum(x[i] * math.cos(2 * math.pi * k * i / n) for i in range(n))
-        im = sum(x[i] * math.sin(2 * math.pi * k * i / n) for i in range(n))
-        out.append(math.sqrt(r * r + im * im))
-    return out
+        r = np.fft.fft(np.array(x, dtype=np.float))
+        if isinstance(r, tuple):                # older ulab: (real, imag)
+            re, im = r
+        else:                                   # complex-enabled ulab
+            re, im = np.real(r), np.imag(r)
+    else:
+        re, im = _fft_py(x)
+    return [float(re[k] * re[k] + im[k] * im[k]) for k in range(n // 2)]
 
 
 def piezo_features(window):
     """Normalized band energies + decay time of the vibration."""
     n = len(window)
-    spec = _spectrum(window)
+    p = _power(window)
     hz_per_bin = SAMPLE_HZ / n
-    total = sum(s * s for s in spec) or 1.0
+    total = sum(p) or 1.0
     feats = {}
     for lo, hi in BANDS:
-        e = sum(spec[k] ** 2 for k in range(len(spec)) if lo <= k * hz_per_bin < hi)
+        e = 0.0
+        for k in range(len(p)):
+            if lo <= k * hz_per_bin < hi:
+                e += p[k]
         feats["band_%d_%d" % (lo, hi)] = e / total
     peak = max(abs(v) for v in window) or 1
     last = 0
@@ -47,7 +87,18 @@ def piezo_features(window):
     return feats
 
 
-def swing_features(gyro_hist, accel_peak_g, swing_ms):
-    """gyro_hist: list of (gx, gy, gz) before impact."""
-    speed = max(math.sqrt(g[0] ** 2 + g[1] ** 2 + g[2] ** 2) for g in gyro_hist) if gyro_hist else 0
-    return {"swing_speed_dps": speed, "peak_accel_g": accel_peak_g, "swing_ms": swing_ms}
+def swing_features(hist, accel_peak_g, swing_start_dps=300):
+    """hist: list of (t_ms, gx, gy, gz, accel_mag) before impact, oldest first.
+
+    swing_speed_dps = peak gyro magnitude
+    swing_ms        = time from when the gyro first passed swing_start_dps
+                      (in the run leading up to impact) until impact
+    """
+    if not hist:
+        return {"swing_speed_dps": 0.0, "peak_accel_g": accel_peak_g, "swing_ms": 0}
+    mags = [math.sqrt(h[1] * h[1] + h[2] * h[2] + h[3] * h[3]) for h in hist]
+    start = len(hist) - 1
+    while start > 0 and mags[start - 1] >= swing_start_dps:
+        start -= 1
+    swing_ms = hist[-1][0] - hist[start][0] if mags[-1] >= swing_start_dps else 0
+    return {"swing_speed_dps": max(mags), "peak_accel_g": accel_peak_g, "swing_ms": swing_ms}
