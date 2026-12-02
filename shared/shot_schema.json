@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shot record",
+  "description": "One detected shot, sent from the racket to POST /api/shots. Agreed Dec 1; change only with all three members.",
+  "type": "object",
+  "required": [
+    "session_id",
+    "device_id",
+    "t_ms",
+    "stroke",
+    "swing_speed_dps",
+    "peak_accel_g",
+    "swing_ms",
+    "contact"
+  ],
+  "properties": {
+    "session_id": {
+      "type": "integer",
+      "description": "Increments each time the record button starts a session"
+    },
+    "device_id": {
+      "type": "string",
+      "example": "racket-01"
+    },
+    "t_ms": {
+      "type": "integer",
+      "description": "Milliseconds since the board booted (time.ticks_ms)"
+    },
+    "stroke": {
+      "type": "string",
+      "enum": [
+        "forehand",
+        "backhand",
+        "serve",
+        "volley",
+        "unknown"
+      ]
+    },
+    "stroke_conf": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "swing_speed_dps": {
+      "type": "number",
+      "description": "Peak gyro magnitude, degrees per second"
+    },
+    "peak_accel_g": {
+      "type": "number",
+      "description": "Peak accel magnitude at impact, g (clips at 16 on ICM-20948)"
+    },
+    "swing_ms": {
+      "type": "integer",
+      "description": "Swing duration before impact"
+    },
+    "contact": {
+      "type": "string",
+      "enum": [
+        "sweet",
+        "mishit",
+        "unknown"
+      ]
+    },
+    "contact_conf": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "features": {
+      "type": "object",
+      "description": "Piezo FFT features, used for retraining and debugging",
+      "properties": {
+        "band_50_150": {
+          "type": "number"
+        },
+        "band_150_300": {
+          "type": "number"
+        },
+        "band_300_600": {
+          "type": "number"
+        },
+        "decay_ms": {
+          "type": "number"
+        }
+      }
+    },
+    "raw": {
+      "type": "object",
+      "description": "Collect mode only: raw IMU and piezo windows for training"
+    }
+  }
+}

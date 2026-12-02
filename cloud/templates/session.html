@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session</title><link rel="stylesheet" href="/static/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script></head><body>
+<a href="/">&larr; Sessions</a><h1>Session {{ sid }}</h1>
+<div class="card"><div class="big" id="cons">–</div>Swing consistency</div>
+<div class="card" id="stats"></div>
+<div class="card"><canvas id="speed"></canvas></div>
+<div class="card"><b>Ask your coach</b><textarea id="q" rows="2">How did I do and what should I work on?</textarea>
+<button onclick="ask()">Ask</button><p id="a"></p></div>
+<script>
+const sid = {{ sid }}, device = new URLSearchParams(location.search).get('device') || 'racket-01';
+fetch(`/api/sessions/${sid}?device=${device}`).then(r=>r.json()).then(d=>{
+  const s=d.summary; document.getElementById('cons').textContent = s.consistency ?? '–';
+  document.getElementById('stats').innerHTML =
+    `<div class="stat"><span>Total shots</span><b>${s.total}</b></div>` +
+    Object.entries(s.counts||{}).map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v}</b></div>`).join('') +
+    `<div class="stat"><span>Sweet-spot rate</span><b>${Math.round((s.sweet_spot_rate||0)*100)}%</b></div>`;
+  new Chart(document.getElementById('speed'), {type:'line',
+    data:{labels:d.shots.map((_,i)=>i+1), datasets:[{label:'Swing speed (°/s)', data:d.shots.map(x=>x.swing_speed_dps), borderColor:'#5F7400'}]}});
+});
+function ask(){
+  document.getElementById('a').textContent='Thinking…';
+  fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({question:document.getElementById('q').value, session_id:sid, device_id:device})})
+  .then(r=>r.json()).then(d=>document.getElementById('a').textContent=d.answer);
+}
+</script></body></html>
