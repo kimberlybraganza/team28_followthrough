@@ -26,10 +26,14 @@ def swing_features(hist, accel_peak_g, swing_start_dps=300):
     Same rules as firmware/features.py."""
     h = np.asarray(hist, dtype=float)
     if len(h) == 0:
-        return {"swing_speed_dps": 0.0, "peak_accel_g": accel_peak_g, "swing_ms": 0}
+        return {"swing_speed_dps": 0.0, "peak_accel_g": accel_peak_g, "swing_ms": 0,
+                "gx_n": 0.0, "gy_n": 0.0, "gz_n": 0.0}
     mags = np.linalg.norm(h[:, 1:4], axis=1)
+    k = int(np.argmax(mags))
+    peak = float(mags[k]) or 1.0
     start = len(h) - 1
     while start > 0 and mags[start - 1] >= swing_start_dps:
         start -= 1
     swing_ms = int(h[-1, 0] - h[start, 0]) if mags[-1] >= swing_start_dps else 0
-    return {"swing_speed_dps": float(mags.max()), "peak_accel_g": accel_peak_g, "swing_ms": swing_ms}
+    return {"swing_speed_dps": float(mags[k]), "peak_accel_g": accel_peak_g, "swing_ms": swing_ms,
+            "gx_n": float(h[k, 1] / peak), "gy_n": float(h[k, 2] / peak), "gz_n": float(h[k, 3] / peak)}

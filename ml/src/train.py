@@ -13,7 +13,7 @@ import pickle
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.model_selection import LeaveOneGroupOut, cross_val_score
 
-STROKE_FEATS = ["swing_speed_dps", "peak_accel_g", "swing_ms"]   # TODO: add gyro-axis features
+STROKE_FEATS = ["swing_speed_dps", "peak_accel_g", "swing_ms", "gx_n", "gy_n", "gz_n"]
 CONTACT_FEATS = ["band_50_150", "band_150_300", "band_300_600", "decay_ms"]
 
 
@@ -56,6 +56,8 @@ if __name__ == "__main__":
               "contact": (fit(rows, CONTACT_FEATS, "contact"), CONTACT_FEATS)}
     if None in (models["stroke"][0], models["contact"][0]):
         raise SystemExit("need both stroke-labeled and contact-labeled data")
-    with open("results/models.pkl", "wb") as f:
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "models.pkl")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "wb") as f:
         pickle.dump(models, f)
     print("saved results/models.pkl")

@@ -1,0 +1,66 @@
+{
+  "stroke": {
+    "accuracy": 0.5,
+    "n": 26,
+    "method": "leave-one-player-out",
+    "report": {
+      "backhand": {
+        "precision": 0.46153846153846156,
+        "recall": 0.5,
+        "f1-score": 0.48,
+        "support": 12.0
+      },
+      "forehand": {
+        "precision": 0.5384615384615384,
+        "recall": 0.5,
+        "f1-score": 0.5185185185185185,
+        "support": 14.0
+      },
+      "accuracy": 0.5,
+      "macro avg": {
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1-score": 0.49925925925925924,
+        "support": 26.0
+      },
+      "weighted avg": {
+        "precision": 0.5029585798816568,
+        "recall": 0.5,
+        "f1-score": 0.5007407407407407,
+        "support": 26.0
+      }
+    }
+  },
+  "contact": {
+    "accuracy": 0.854,
+    "n": 41,
+    "method": "5-fold (only one player)",
+    "report": {
+      "mishit": {
+        "precision": 0.85,
+        "recall": 0.85,
+        "f1-score": 0.85,
+        "support": 20.0
+      },
+      "sweet": {
+        "precision": 0.8571428571428571,
+        "recall": 0.8571428571428571,
+        "f1-score": 0.8571428571428571,
+        "support": 21.0
+      },
+      "accuracy": 0.8536585365853658,
+      "macro avg": {
+        "precision": 0.8535714285714285,
+        "recall": 0.8535714285714285,
+        "f1-score": 0.8535714285714285,
+        "support": 41.0
+      },
+      "weighted avg": {
+        "precision": 0.8536585365853658,
+        "recall": 0.8536585365853658,
+        "f1-score": 0.8536585365853658,
+        "support": 41.0
+      }
+    }
+  }
+}
