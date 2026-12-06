@@ -1,0 +1,106 @@
+{
+  "session": "day1_ula",
+  "player": "ula",
+  "mode": "bench",
+  "layout": "pilot",
+  "role": "dev",
+  "trials": [
+    {
+      "trial": 1,
+      "target": "middle_left"
+    },
+    {
+      "trial": 2,
+      "target": "middle_right"
+    },
+    {
+      "trial": 3,
+      "target": "air"
+    },
+    {
+      "trial": 4,
+      "target": "idle"
+    },
+    {
+      "trial": 5,
+      "target": "frame"
+    },
+    {
+      "trial": 6,
+      "target": "middle_center"
+    },
+    {
+      "trial": 7,
+      "target": "middle_center"
+    },
+    {
+      "trial": 8,
+      "target": "middle_right"
+    },
+    {
+      "trial": 9,
+      "target": "middle_left"
+    },
+    {
+      "trial": 10,
+      "target": "frame"
+    },
+    {
+      "trial": 11,
+      "target": "air"
+    },
+    {
+      "trial": 12,
+      "target": "idle"
+    },
+    {
+      "trial": 13,
+      "target": "middle_center"
+    },
+    {
+      "trial": 14,
+      "target": "idle"
+    },
+    {
+      "trial": 15,
+      "target": "frame"
+    },
+    {
+      "trial": 16,
+      "target": "middle_left"
+    },
+    {
+      "trial": 17,
+      "target": "middle_right"
+    },
+    {
+      "trial": 18,
+      "target": "air"
+    },
+    {
+      "trial": 19,
+      "target": "air"
+    },
+    {
+      "trial": 20,
+      "target": "middle_right"
+    },
+    {
+      "trial": 21,
+      "target": "middle_center"
+    },
+    {
+      "trial": 22,
+      "target": "idle"
+    },
+    {
+      "trial": 23,
+      "target": "middle_left"
+    },
+    {
+      "trial": 24,
+      "target": "frame"
+    }
+  ],
+  "plan_id": "e8b383afe9b18bbd"
+}

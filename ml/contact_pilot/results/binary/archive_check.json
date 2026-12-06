@@ -1,0 +1,22 @@
+{
+  "raw_unique": 93,
+  "curated_unique": 67,
+  "shared": 67,
+  "onboard_contact_predictions": {
+    "mishit": 93
+  },
+  "raw_only_by_session": {
+    "8": {
+      "n": 26,
+      "nonnegative": 26,
+      "peak_equals_4095": 17,
+      "human_block_labels": {
+        "sweet": 26
+      },
+      "fitted_aug6_predictions": {
+        "mishit": 22,
+        "sweet": 4
+      }
+    }
+  }
+}
