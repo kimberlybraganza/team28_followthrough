@@ -1,0 +1,60 @@
+--- a/firmware/main.py
++++ b/firmware/main.py
+@@ -14,6 +14,11 @@
+ from piezo import Piezo
+ import features
+ import models
++try:
++    from zone_weights import MODEL as zone_model
++    from zone_runtime import classify as classify_zone
++except ImportError:
++    zone_model = None
+ import logger
+ import net
+ 
+@@ -79,6 +84,11 @@
+                     for h in hist] if hist else [],
+             "piezo": vib,
+         }
++    if zone_model is not None:
++        zone, score = classify_zone(vib, zone_model)
++        shot["features"]["impact_zone"] = zone
++        shot["features"]["zone_score"] = round(score, 3)
++        print("impact zone", zone, "score", round(score, 2))
+     logger.append(shot)
+     led.value(1); time.sleep_ms(60); led.value(0)
+     print(stroke, contact, shot["swing_speed_dps"], "dps")
+--- a/cloud/templates/session.html
++++ b/cloud/templates/session.html
+@@ -4,6 +4,7 @@
+ <a href="/">&larr; Sessions</a><h1>Session {{ sid }}</h1>
+ <div class="card"><div class="big" id="cons">–</div>Swing consistency</div>
+ <div class="card" id="stats"></div>
++<div class="card" id="zones" hidden></div>
+ <div class="card"><canvas id="speed"></canvas></div>
+ <div class="card"><b>LLM coach</b><textarea id="q" rows="2">How did I do and what should I work on?</textarea>
+ <button onclick="ask()">Ask</button><p id="a"></p><p id="check" class="check"></p></div>
+@@ -15,6 +16,23 @@
+     `<div class="stat"><span>Total shots</span><b>${s.total}</b></div>` +
+     Object.entries(s.counts||{}).map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v}</b></div>`).join('') +
+     `<div class="stat"><span>Sweet-spot rate</span><b>${Math.round((s.sweet_spot_rate||0)*100)}%</b></div>`;
++  const counts = new Map();
++  for (const shot of d.shots) {
++    const zone = shot.features && shot.features.impact_zone;
++    if (typeof zone === 'string') counts.set(zone, (counts.get(zone) || 0) + 1);
++  }
++  if (counts.size) {
++    const panel = document.getElementById('zones');
++    panel.hidden = false;
++    const heading = document.createElement('b');
++    heading.textContent = 'Predicted impact zones';
++    panel.appendChild(heading);
++    for (const [zone, count] of counts) {
++      const row = document.createElement('div');
++      row.textContent = zone.replace(/_/g, ' ') + ' · ' + count;
++      panel.appendChild(row);
++    }
++  }
+   new Chart(document.getElementById('speed'), {type:'line',
+     data:{labels:d.shots.map((_,i)=>i+1), datasets:[{label:'Swing speed (°/s)', data:d.shots.map(x=>x.swing_speed_dps), borderColor:'#5F7400'}]}});
+ });
