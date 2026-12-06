@@ -17,6 +17,17 @@ import models
 import logger
 import net
 
+# ZONE: impact-zone detection (ml/zone). Everything below marked ZONE is optional:
+# if zone_model.py is not on the board the racket behaves exactly as before.
+try:
+    import zone_features
+    import zone_model
+    import zone_capture
+    HAVE_ZONE = getattr(config, "ZONE_MODEL", True)
+except ImportError:
+    HAVE_ZONE = False
+ZONE_IMU = HAVE_ZONE and getattr(config, "ZONE_IMU", False)
+
 IMU_EVERY_MS = 10          # ~100 Hz IMU
 HIST_N = 80                # ~0.8 s of IMU history before impact
 STATE_FILE = "state.json"
@@ -51,7 +62,11 @@ def blink(n, ms=80):
 
 def handle_shot(first, hist, session_id):
     a, g = imu.read()                           # IMU read AT the impact (~0.3 ms) for the accel peak
-    vib = piezo.capture(first)                  # then 128 ms of vibration
+    g_post = None
+    if ZONE_IMU:                                # ZONE: 4 gyro reads inside the capture
+        vib, g_post = zone_capture.capture_with_imu(piezo, imu, first)
+    else:
+        vib = piezo.capture(first)              # then 128 ms of vibration
     accel_peak = max([features_mag(a)] + [h[4] for h in hist[-5:]])
     s = features.swing_features(hist, accel_peak, config.SWING_START_DPS)
     if config.REQUIRE_SWING and s["swing_speed_dps"] < config.SWING_START_DPS:
@@ -61,6 +76,18 @@ def handle_shot(first, hist, session_id):
     allf.update(s)
     stroke, sc = models.classify_stroke(allf)
     contact, cc = models.classify_contact(allf)
+    zone, zc, zf = "unknown", 0.0, None
+    if HAVE_ZONE:                               # ZONE: where on the racket did it land?
+        zf = zone_features.piezo_zone_features(vib)
+        contact, cc = zone_model.classify_contact_v2(zf)
+        if g_post:
+            zf.update(zone_features.imu_zone_features(
+                g, g_post, accel_peak,
+                getattr(config, "ROLL_AXIS", 1), getattr(config, "PITCH_AXIS", 0), getattr(config, "YAW_AXIS", 2),
+                getattr(config, "ROLL_SIGN", 1), getattr(config, "PITCH_SIGN", 1)))
+            zone, zc = zone_model.classify_zone(zf)
+        else:
+            zone, zc = zone_model.classify_zone_piezo(zf)
     shot = {
         "session_id": session_id, "device_id": config.DEVICE_ID, "t_ms": time.ticks_ms(),
         "stroke": stroke, "stroke_conf": sc,
@@ -70,6 +97,9 @@ def handle_shot(first, hist, session_id):
         "features": {k: round(v, 4) for k, v in
                      list(f.items()) + [("gx_n", s["gx_n"]), ("gy_n", s["gy_n"]), ("gz_n", s["gz_n"])]},
     }
+    if HAVE_ZONE:                               # ZONE: stored inside features, so the server needs no change
+        shot["features"]["zone"] = zone
+        shot["features"]["zone_conf"] = zc
     if config.MODE == "collect":
         shot["raw"] = {
             "player": config.PLAYER,
@@ -78,10 +108,15 @@ def handle_shot(first, hist, session_id):
             "imu": [[h[0] - hist[0][0], round(h[1]), round(h[2]), round(h[3]), round(h[4], 2)]
                     for h in hist] if hist else [],
             "piezo": vib,
+            "label_zone": getattr(config, "LABEL_ZONE", "unknown"),   # ZONE: hand label for training
+            "gyro_pre": [round(v, 1) for v in g],
+            "gyro_post": [[round(v, 1) for v in gg] for gg in g_post] if g_post else None,
         }
     logger.append(shot)
     led.value(1); time.sleep_ms(60); led.value(0)
-    print(stroke, contact, shot["swing_speed_dps"], "dps")
+    print(stroke, contact, zone, shot["swing_speed_dps"], "dps")
+    if zf and "d_roll_8ms" in zf:               # ZONE: for setting ROLL_SIGN / PITCH_SIGN (docs/zone_detection.md)
+        print("  d_roll_8ms %.0f  d_pitch_8ms %.0f dps" % (zf["d_roll_8ms"], zf["d_pitch_8ms"]))
     return True
 
 
