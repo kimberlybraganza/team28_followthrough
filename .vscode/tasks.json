@@ -1,0 +1,89 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1. Setup: create .venv and install packages",
+      "type": "shell",
+      "command": "python3 -m venv .venv && .venv/bin/python -m pip install --upgrade pip && .venv/bin/python -m pip install -r requirements.txt",
+      "windows": {
+        "command": "py -3 -m venv .venv; .venv\\Scripts\\python.exe -m pip install --upgrade pip; .venv\\Scripts\\python.exe -m pip install -r requirements.txt"
+      },
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "2. Zone: quick test (3-4 min)",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["ml/zone/run_all.py", "--quick"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "3. Zone: FULL pipeline on CPU (30-60 min)",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["ml/zone/run_all.py"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "Zone: resume full pipeline from the CNN step",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["ml/zone/run_all.py", "--from", "cnn"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Zone: one step...",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["ml/zone/run_all.py", "--only", "${input:step}"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Zone: CNN gradient check",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["tests/test_cnn_numpy.py"],
+      "options": { "cwd": "${workspaceFolder}/ml/zone" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Firmware: install mpremote",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["-m", "pip", "install", "-r", "requirements-firmware.txt"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Firmware: copy zone files to the ESP32 (board plugged in)",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["-m", "mpremote", "cp", "zone_features.py", "zone_model.py", "zone_capture.py", "main.py", ":"],
+      "options": { "cwd": "${workspaceFolder}/firmware" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Cloud: install server packages",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["-m", "pip", "install", "-r", "cloud/requirements.txt"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "step",
+      "type": "pickString",
+      "description": "Which pipeline step?",
+      "options": ["test", "calibrate", "data", "sklearn", "export", "cnn", "summary"],
+      "default": "summary"
+    }
+  ]
+}

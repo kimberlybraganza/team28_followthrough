@@ -1,0 +1,3 @@
+# Everything the ML side needs (CPU only, no PyTorch, no GPU)
+-r ml/zone/requirements.txt
+pandas>=2.0          # used by ml/src (the original stroke/contact models)

@@ -1,0 +1,78 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Zone: full pipeline (run_all.py)",
+      "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/ml/zone/run_all.py",
+      "cwd": "${workspaceFolder}", "console": "integratedTerminal", "justMyCode": true
+    },
+    {
+      "name": "Zone: quick pipeline (run_all.py --quick)",
+      "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/ml/zone/run_all.py", "args": ["--quick"],
+      "cwd": "${workspaceFolder}", "console": "integratedTerminal", "justMyCode": true
+    },
+    {
+      "name": "Zone: simulator demo (simulate.py)",
+      "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/ml/zone/simulate.py",
+      "cwd": "${workspaceFolder}/ml/zone", "console": "integratedTerminal", "justMyCode": true
+    },
+    {
+      "name": "Zone: calibrate simulator (all taps)",
+      "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/ml/zone/calibrate.py",
+      "args": ["--data", "${workspaceFolder}/data/labeled", "--fold", "all", "--iters", "40"],
+      "cwd": "${workspaceFolder}/ml/zone", "console": "integratedTerminal", "justMyCode": true
+    },
+    {
+      "name": "Zone: train scikit-learn models",
+      "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/ml/zone/train_sklearn.py",
+      "args": ["--synth", "${workspaceFolder}/data/synth", "--synth_folds", "${workspaceFolder}/data/synth_fold",
+               "--data", "${workspaceFolder}/data/labeled", "--out", "${workspaceFolder}/ml/results/zone"],
+      "cwd": "${workspaceFolder}/ml/zone", "console": "integratedTerminal", "justMyCode": true
+    },
+    {
+      "name": "Zone: train NumPy CNN (piezo only)",
+      "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/ml/zone/train_cnn.py",
+      "args": ["--synth", "${workspaceFolder}/data/synth", "--out", "${workspaceFolder}/ml/results/zone_cnn_piezo",
+               "--epochs", "25"],
+      "cwd": "${workspaceFolder}/ml/zone", "console": "integratedTerminal", "justMyCode": true
+    },
+    {
+      "name": "Zone: train NumPy CNN (piezo + IMU)",
+      "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/ml/zone/train_cnn.py",
+      "args": ["--synth", "${workspaceFolder}/data/synth", "--out", "${workspaceFolder}/ml/results/zone_cnn_piezo_imu",
+               "--epochs", "25", "--use_imu"],
+      "cwd": "${workspaceFolder}/ml/zone", "console": "integratedTerminal", "justMyCode": true
+    },
+    {
+      "name": "Zone: CNN gradient check",
+      "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/ml/zone/tests/test_cnn_numpy.py",
+      "cwd": "${workspaceFolder}/ml/zone", "console": "integratedTerminal", "justMyCode": true
+    },
+    {
+      "name": "Zone: write SUMMARY.md",
+      "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/ml/zone/summarize.py",
+      "args": ["--results", "${workspaceFolder}/ml/results", "--data", "${workspaceFolder}/data/labeled"],
+      "cwd": "${workspaceFolder}/ml/zone", "console": "integratedTerminal", "justMyCode": true
+    },
+    {
+      "name": "Cloud: Flask server (http://localhost:8000)",
+      "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/cloud/app.py",
+      "cwd": "${workspaceFolder}/cloud", "console": "integratedTerminal", "justMyCode": true
+    },
+    {
+      "name": "Python: current file",
+      "type": "debugpy", "request": "launch",
+      "program": "${file}", "cwd": "${fileDirname}", "console": "integratedTerminal", "justMyCode": true
+    }
+  ]
+}

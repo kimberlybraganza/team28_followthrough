@@ -1,0 +1,3 @@
+# Tools for copying files to the ESP32 board
+mpremote>=1.22
+mpy-cross>=1.22      # optional: precompile firmware/zone_model.py if the board runs out of memory

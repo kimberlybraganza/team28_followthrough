@@ -1,5 +1,8 @@
 # Follow Through 
 
+> **New (Dec 2026): impact-zone detection + VS Code setup.** Open `START_HERE.md` first.
+> Guide: `docs/zone_detection.md`. Everything runs on a laptop CPU.
+
 EECS E4764 AIoT · Team 28 · Kimberly Braganza · Gigi Davila · Yuhui Liu
 
 A throat-mounted tennis racket sensor (Feather ESP32 V2 + ICM-20948 IMU + piezo) that detects

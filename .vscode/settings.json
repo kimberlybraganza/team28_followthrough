@@ -1,0 +1,10 @@
+{
+  "python.terminal.activateEnvironment": true,
+  "python.analysis.extraPaths": ["ml/zone", "ml/src"],
+  "python.analysis.exclude": ["**/.venv", "data/synth*", "firmware/**"],
+  "files.exclude": { "**/__pycache__": true, "**/.DS_Store": true },
+  "search.exclude": { "data/synth*": true, "**/.venv": true },
+  "files.watcherExclude": { "**/data/synth*/**": true, "**/.venv/**": true },
+  "[python]": { "editor.rulers": [120] },
+  "markdown.preview.breaks": false
+}
