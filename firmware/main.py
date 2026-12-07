@@ -120,6 +120,7 @@ def loop():
     hist = []
     last_imu = time.ticks_ms()
     last_hit = time.ticks_add(time.ticks_ms(), -10000)
+    base = piezo.raw()
     print("ready, %d shots waiting. Press button to start." % logger.count())
     while True:
         if button.value() == 0:
@@ -146,11 +147,18 @@ def loop():
             if len(hist) > HIST_N:
                 hist.pop(0)
 
-        p = piezo.read()
-        if abs(p) > config.PIEZO_TRIGGER and time.ticks_diff(now, last_hit) > config.REFRACTORY_MS:
+        # Trigger on a POSITIVE spike above a slowly tracked baseline, so the
+        # sensor keeps working if the 1.65 V bias drops out (A2 falls to ~0 and
+        # only the positive half of the vibration gets through).
+        r = piezo.raw()
+        p = r - base
+        if p > config.PIEZO_TRIGGER and time.ticks_diff(now, last_hit) > config.REFRACTORY_MS:
             if handle_shot(p, list(hist), session_id):
                 last_hit = time.ticks_ms()
                 hist = []
+            base = piezo.raw()                  # re-anchor after any trigger
+        else:
+            base += (r - base) / 64
 
 
 loop()

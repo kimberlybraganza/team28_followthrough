@@ -66,8 +66,15 @@ def _power(x):
 
 
 def piezo_features(window):
-    """Normalized band energies + decay time of the vibration."""
+    """Normalized band energies + decay time of the vibration.
+
+    The window is half-wave rectified around its median first, so the features
+    look the same whether or not the 1.65 V bias is connected (with the bias
+    missing, the ADC only sees the positive half of the vibration).
+    """
     n = len(window)
+    med = sorted(window)[n // 2]
+    window = [v - med if v > med else 0 for v in window]
     p = _power(window)
     hz_per_bin = SAMPLE_HZ / n
     total = sum(p) or 1.0

@@ -8,6 +8,8 @@ BANDS = ((50, 150), (150, 300), (300, 600))
 def piezo_features(window):
     x = np.asarray(window, dtype=float)
     n = len(x)
+    med = np.sort(x)[n // 2]                      # same as firmware: half-wave rectify
+    x = np.where(x > med, x - med, 0.0)           # around the median (bias-proof)
     spec = np.abs(np.fft.fft(x))[: n // 2]
     freqs = np.arange(n // 2) * SAMPLE_HZ / n
     total = float(np.sum(spec ** 2)) or 1.0
