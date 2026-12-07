@@ -7,8 +7,12 @@ PATH = "shots.jsonl"
 
 
 def append(shot):
+    import gc
+    gc.collect()
     with open(PATH, "a") as f:
-        f.write(json.dumps(shot) + "\n")
+        json.dump(shot, f)          # streams to flash: no 4 KB string in RAM
+        f.write("\n")
+    gc.collect()
 
 
 def read_lines():

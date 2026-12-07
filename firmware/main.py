@@ -1,3 +1,4 @@
+import gc
 """Main loop.
 
 Tight loop reads the piezo every pass (~fast) and the IMU every 10 ms.
@@ -50,6 +51,7 @@ def blink(n, ms=80):
 
 
 def handle_shot(first, hist, session_id):
+    gc.collect()
     a, g = imu.read()                           # IMU read AT the impact (~0.3 ms) for the accel peak
     vib = piezo.capture(first)                  # then 128 ms of vibration
     accel_peak = max([features_mag(a)] + [h[4] for h in hist[-5:]])
@@ -80,6 +82,7 @@ def handle_shot(first, hist, session_id):
             "piezo": vib,
         }
     logger.append(shot)
+    gc.collect()
     led.value(1); time.sleep_ms(60); led.value(0)
     print(stroke, contact, shot["swing_speed_dps"], "dps")
     return True
@@ -134,7 +137,8 @@ def loop():
                 blink(1, 300)
             else:
                 print("session", session_id, "stopped")
-                sync()
+                if config.MODE != "collect":
+                    sync()                      # collect mode: keep shots on flash for training
         if not recording:
             time.sleep_ms(20)
             continue
