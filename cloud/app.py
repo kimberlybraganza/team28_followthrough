@@ -7,6 +7,8 @@ load_dotenv()
 import db
 import analytics
 from coach import coach
+from coach.pro_styles import compare_to_pros
+from coach.tools import DEFAULT_GENDER
 
 app = Flask(__name__)
 db.init()
@@ -33,8 +35,13 @@ def get_sessions():
 def get_session(sid):
     device = request.args.get("device", "racket-01")
     shots = db.shots_for(sid, device)
+    try:
+        pros = compare_to_pros(shots, gender=DEFAULT_GENDER)
+    except Exception as e:                      # never break the page over the comparison
+        pros = {"ok": False, "reason": str(e)}
     return jsonify(summary=analytics.summary(shots),
                    fatigue=analytics.fatigue_curve(shots),
+                   pros=pros,
                    shots=shots)
 
 

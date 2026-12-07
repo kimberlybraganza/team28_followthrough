@@ -5,6 +5,7 @@
 <div class="card"><div class="big" id="cons">–</div>Swing consistency</div>
 <div class="card" id="stats"></div>
 <div class="card"><canvas id="speed"></canvas></div>
+<div class="card" id="pros"><b>Closest pro style</b><p id="prostyle" class="muted">Loading…</p><canvas id="proschart"></canvas></div>
 <div class="card"><b>LLM coach</b><textarea id="q" rows="2">How did I do and what should I work on?</textarea>
 <button onclick="ask()">Ask</button><p id="a"></p><p id="check" class="check"></p></div>
 <script>
@@ -17,7 +18,23 @@ fetch(`/api/sessions/${sid}?device=${device}`).then(r=>r.json()).then(d=>{
     `<div class="stat"><span>Sweet-spot rate</span><b>${Math.round((s.sweet_spot_rate||0)*100)}%</b></div>`;
   new Chart(document.getElementById('speed'), {type:'line',
     data:{labels:d.shots.map((_,i)=>i+1), datasets:[{label:'Swing speed (°/s)', data:d.shots.map(x=>x.swing_speed_dps), borderColor:'#5F7400'}]}});
+  showPros(d.pros);
 });
+function showPros(p){
+  const el=document.getElementById('prostyle'), cv=document.getElementById('proschart');
+  if(!p||!p.ok){el.textContent=(p&&p.reason)?('Not enough shots yet: '+p.reason):'Not available for this session.';cv.style.display='none';return;}
+  const near=(p.nearest_pros||[])[0];
+  el.innerHTML=`Your shot mix is closest to <b>${p.style}</b>`+
+    ` (confidence ${p.style_confidence})`+(near?`. Nearest pro: <b>${near.name}</b>.`:'.')+
+    (p.biggest_difference?` Biggest difference: <b>${p.biggest_difference}</b>.`:'')+
+    (p.warning?`<br><span class="muted">${p.warning}</span>`:'');
+  const strokes=Object.keys(p.player_share_pct);
+  new Chart(cv,{type:'bar',data:{labels:strokes,datasets:[
+    {label:'You (%)',data:strokes.map(k=>p.player_share_pct[k]),backgroundColor:'#5F7400'},
+    {label:p.style+' (%)',data:strokes.map(k=>p.style_share_pct[k]),backgroundColor:'#C5D44A'},
+    {label:'Pro average (%)',data:strokes.map(k=>(p.pro_average_share_pct||{})[k]),backgroundColor:'#B8B8B0'}]},
+    options:{scales:{y:{beginAtZero:true,title:{display:true,text:'% of shots'}}}}});
+}
 function ask(){
   document.getElementById('a').textContent='Thinking…'; document.getElementById('check').textContent='';
   fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},

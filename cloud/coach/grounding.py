@@ -25,7 +25,7 @@ def _supported(text_num, values):
     decimals = len(text_num.split(".")[1]) if "." in text_num else 0
     n = float(text_num.replace(",", ""))
     for v in values:
-        for candidate in (v, v * 100):
+        for candidate in (v, v * 100, abs(v), abs(v) * 100):
             if abs(round(candidate, decimals) - n) < 1e-9:
                 return True
     return False
