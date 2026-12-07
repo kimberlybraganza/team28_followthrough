@@ -13,7 +13,7 @@ import pickle
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.model_selection import LeaveOneGroupOut, cross_val_score
 
-STROKE_FEATS = ["swing_speed_dps", "peak_accel_g", "swing_ms", "gx_n", "gy_n", "gz_n"]
+STROKE_FEATS = ["gx_n", "gy_n", "gz_n"]   # swing direction only
 CONTACT_FEATS = ["band_50_150", "band_150_300", "band_300_600", "decay_ms"]
 
 

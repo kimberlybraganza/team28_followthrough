@@ -94,6 +94,9 @@ def piezo_features(window):
     return feats
 
 
+DIR_SAMPLES = 10   # last 100 ms at 100 Hz, must match ml/src/features.py
+
+
 def swing_features(hist, accel_peak_g, swing_start_dps=300):
     """hist: list of (t_ms, gx, gy, gz, accel_mag) before impact, oldest first.
 
@@ -117,5 +120,10 @@ def swing_features(hist, accel_peak_g, swing_start_dps=300):
     while start > 0 and mags[start - 1] >= swing_start_dps:
         start -= 1
     swing_ms = hist[-1][0] - hist[start][0] if mags[-1] >= swing_start_dps else 0
+    # direction = average gyro over the last DIR_SAMPLES samples (~100 ms) before impact
+    sx = sy = sz = 0.0
+    for h in hist[-DIR_SAMPLES:]:
+        sx += h[1]; sy += h[2]; sz += h[3]
+    norm = math.sqrt(sx * sx + sy * sy + sz * sz) or 1.0
     return {"swing_speed_dps": mags[k], "peak_accel_g": accel_peak_g, "swing_ms": swing_ms,
-            "gx_n": hist[k][1] / peak, "gy_n": hist[k][2] / peak, "gz_n": hist[k][3] / peak}
+            "gx_n": sx / norm, "gy_n": sy / norm, "gz_n": sz / norm}

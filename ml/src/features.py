@@ -3,6 +3,7 @@ import numpy as np
 
 SAMPLE_HZ = 2000
 BANDS = ((50, 150), (150, 300), (300, 600))
+DIR_SAMPLES = 10   # last 100 ms at 100 Hz, must match firmware
 
 
 def piezo_features(window):
@@ -37,5 +38,7 @@ def swing_features(hist, accel_peak_g, swing_start_dps=300):
     while start > 0 and mags[start - 1] >= swing_start_dps:
         start -= 1
     swing_ms = int(h[-1, 0] - h[start, 0]) if mags[-1] >= swing_start_dps else 0
+    m = h[-DIR_SAMPLES:, 1:4].mean(axis=0)
+    d = m / (float(np.linalg.norm(m)) or 1.0)
     return {"swing_speed_dps": float(mags[k]), "peak_accel_g": accel_peak_g, "swing_ms": swing_ms,
-            "gx_n": float(h[k, 1] / peak), "gy_n": float(h[k, 2] / peak), "gz_n": float(h[k, 3] / peak)}
+            "gx_n": float(d[0]), "gy_n": float(d[1]), "gz_n": float(d[2])}

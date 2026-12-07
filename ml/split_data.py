@@ -15,7 +15,7 @@ import os
 import sys
 
 sys.path.insert(0, "src")
-from features import piezo_features   # noqa: E402
+from features import piezo_features, swing_features   # noqa: E402
 
 BAD = {2, 3, 4, 5, 7, 8, 27}            # sessions to skip entirely (8: no bias, 27: piezo wire off)
 MIN_AMP = 80             # min vibration peak above the window median (idle noise is ~25-80)
@@ -62,6 +62,9 @@ for path in sorted(glob.glob(RAW)):
             continue
         if w:
             s.setdefault("features", {}).update(piezo_features(w))
+        if r.get("imu"):
+            sw = swing_features(r["imu"], s.get("peak_accel_g", 0.0))
+            s.setdefault("features", {}).update({k: sw[k] for k in ("gx_n", "gy_n", "gz_n")})
         files["%s_s%d.jsonl" % (r.get("player", "x"), s["session_id"])].append(json.dumps(s))
 
 for name, rows in sorted(files.items()):
