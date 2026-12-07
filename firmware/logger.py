@@ -27,4 +27,12 @@ def rewrite(lines):
 
 
 def count():
-    return len(read_lines())
+    n = 0
+    try:
+        with open(PATH) as f:
+            for line in f:
+                if line.strip():
+                    n += 1
+    except OSError:
+        pass
+    return n
