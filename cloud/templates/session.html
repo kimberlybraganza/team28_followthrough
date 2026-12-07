@@ -23,7 +23,7 @@ function ask(){
   fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({question:document.getElementById('q').value, session_id:sid, device_id:device})})
   .then(r=>r.json()).then(d=>{
-    document.getElementById('a').textContent=d.answer;
+    document.getElementById('a').innerHTML=d.answer.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
     const c=document.getElementById('check');
     if(d.grounded){c.textContent='✓ LLM coach · numbers checked against your data';c.style.color='#2e7d32';}
     else if((d.unsupported_numbers||[]).length){c.textContent='⚠ Could not verify: '+d.unsupported_numbers.join(', ');c.style.color='#c62828';}
