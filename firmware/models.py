@@ -5,10 +5,10 @@ def classify_stroke(f):
         if f['peak_accel_g'] <= 8.895000:
             return ('backhand', 1.00)
         else:
-            if f['gy_n'] <= 0.479900:
-                return ('backhand', 1.00)
-            else:
+            if f['swing_ms'] <= 135.000000:
                 return ('forehand', 1.00)
+            else:
+                return ('backhand', 1.00)
     else:
         if f['swing_ms'] <= 95.000000:
             return ('forehand', 1.00)
@@ -19,16 +19,40 @@ def classify_stroke(f):
                 return ('forehand', 1.00)
 
 def classify_contact(f):
-    if f['band_50_150'] <= 0.246450:
-        if f['band_300_600'] <= 0.068100:
-            return ('sweet', 1.00)
-        else:
-            if f['band_300_600'] <= 0.182100:
-                if f['band_50_150'] <= 0.216600:
+    if f['band_50_150'] <= 0.100295:
+        if f['band_300_600'] <= 0.100006:
+            if f['decay_ms'] <= 87.500000:
+                return ('sweet', 1.00)
+            else:
+                if f['band_150_300'] <= 0.023087:
                     return ('mishit', 1.00)
                 else:
-                    return ('sweet', 1.00)
+                    return ('sweet', 0.90)
+        else:
+            if f['band_150_300'] <= 0.087356:
+                if f['band_300_600'] <= 0.142556:
+                    return ('mishit', 1.00)
+                else:
+                    return ('mishit', 0.67)
             else:
-                return ('sweet', 1.00)
+                if f['band_50_150'] <= 0.051101:
+                    return ('sweet', 0.67)
+                else:
+                    return ('sweet', 1.00)
     else:
-        return ('mishit', 1.00)
+        if f['band_50_150'] <= 0.226714:
+            if f['band_300_600'] <= 0.180006:
+                if f['band_150_300'] <= 0.057946:
+                    return ('mishit', 0.62)
+                else:
+                    return ('sweet', 0.81)
+            else:
+                return ('mishit', 1.00)
+        else:
+            if f['band_300_600'] <= 0.007502:
+                return ('sweet', 1.00)
+            else:
+                if f['band_150_300'] <= 0.053689:
+                    return ('mishit', 0.79)
+                else:
+                    return ('mishit', 1.00)
