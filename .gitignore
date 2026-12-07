@@ -1,0 +1,4 @@
+firmware/config.py
+.DS_Store
+__pycache__/
+data/labeled/
