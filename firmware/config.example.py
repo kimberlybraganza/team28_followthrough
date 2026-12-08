@@ -21,9 +21,9 @@ LED_PIN = 13              # red LED next to USB
 BUTTON_PIN = 38           # user button; input-only pin, board has its own pull-up
 
 # Shot detection (tune on the court)
-PIEZO_TRIGGER = 400       # ADC counts (0-4095 scale) away from rest that start a capture
+PIEZO_TRIGGER = 150       # ADC counts (0-4095 scale) away from rest that start a capture
 REQUIRE_SWING = True      # also need a real swing in the gyro; set False for tap tests
-SWING_START_DPS = 300     # gyro speed that counts as "swinging"
+SWING_START_DPS = 150     # gyro speed that counts as "swinging"
 REFRACTORY_MS = 600       # ignore re-triggers right after a hit
 
 UPLOAD_BATCH = 10         # shots per HTTP request

@@ -2,9 +2,22 @@
 
 EECS E4764 AIoT · Team 28 · Kimberly Braganza · Gigi Davila · Yuhui Liu
 
-A throat-mounted tennis racket sensor (Feather ESP32 V2 + ICM-20948 IMU + piezo) that detects
+A throat-mounted tennis racket sensor (Feather ESP32 V2 + BMI270 IMU + piezo) that detects
 shots, classifies strokes, judges sweet-spot contact with an on-device FFT, uploads to a Google
 Cloud VM, and shows stats plus an LLM coach on a phone website.
+
+
+**Demo video:** https://youtu.be/-0dZI0M0WEw
+**Report website:** https://kimberlybraganza.github.io/team28_followthrough/
+
+## Results (live tests on unseen swings, one player)
+| Model | Live accuracy |
+|---|---|
+| Contact: sweet spot vs mishit | 81% (26/32) |
+| Stroke: forehand vs backhand | 91% (29/32), up from 69% after switching to a 100 ms swing-direction average |
+
+The racket classifies forehands and backhands only; serve and volley exist in the schema but are not detected.
+Impact-zone localisation is exploratory work on branch `test/ula-contact-localization` (simulated data only).
 
 ## Repo map
 
