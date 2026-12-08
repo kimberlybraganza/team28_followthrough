@@ -263,9 +263,9 @@
 
 							<table class="data">
 								<tr><th>Model</th><th>Offline (5-fold CV)</th><th>Live, unseen swings</th></tr>
-								<tr><td>Contact: sweet spot vs mishit</td><td>85% (41 hits; precision and recall about 0.85 for both classes)</td><td>81% (26 of 32)</td></tr>
+								<tr><td>Contact: sweet spot vs mishit</td><td>83% (70 hits; F1 0.86 sweet, 0.79 mishit)</td><td>81% (26 of 32)</td></tr>
 								<tr><td>Stroke, first model (gyro at peak rotation)</td><td>87%</td><td>69% (22 of 32)</td></tr>
-								<tr><td>Stroke, final model (100 ms average direction)</td><td>about 88%</td><td>91% (29 of 32, held out); retest 18 of 18 recorded shots</td></tr>
+								<tr><td>Stroke, final model (100 ms average direction)</td><td>86% (115 swings; F1 0.91 forehand, 0.71 backhand)</td><td>91% (29 of 32, held out); retest 18 of 18 recorded shots</td></tr>
 							</table>
 
 							<p><strong>Why the stroke model improved.</strong> The first stroke model read the gyroscope at the single sample of peak rotation, which is noisy. Several live forehands had a rotation at that instant that looked like a backhand. Averaging the rotation direction over the 100 ms before impact gives a steadier description of the swing. We tested candidate window lengths with the live swings held out of training: windows of 80–120 ms all scored 29–30 out of 32, so the gain doesn't depend on one lucky setting. The firmware and training code were changed together, so the board computes exactly the feature the model was trained on. In a final retest, 10 forehands and 8 recorded backhands were all classified correctly. Two further backhands were not picked up by the impact trigger.</p>
