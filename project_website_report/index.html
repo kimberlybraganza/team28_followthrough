@@ -1,0 +1,444 @@
+<!DOCTYPE HTML>
+<!--
+	Prologue by HTML5 UP
+	html5up.net | @n33co
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+<html>
+	<head>
+		<title>Follow Through | Columbia University EECS E4764 IoT Project Report #28</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<!--[if lte IE 8]><script src="assets/js/ie/html5shiv.js"></script><![endif]-->
+		<link rel="stylesheet" href="assets/css/main.css" />
+		<!--[if lte IE 8]><link rel="stylesheet" href="assets/css/ie8.css" /><![endif]-->
+		<!--[if lte IE 9]><link rel="stylesheet" href="assets/css/ie9.css" /><![endif]-->
+		<style>
+			/* Small additions to the template for tables, figures and notes */
+			.report p, .report li { text-align: left; }
+			.report ul { text-align: left; margin: 0 0 1.5em 1.5em; list-style: disc; }
+			.report ul li { padding-left: 0.3em; }
+			.report h3 { text-align: left; margin-top: 1.6em; }
+			.report h4 { text-align: left; margin: 1.2em 0 0.4em 0; font-size: 1.05em; }
+			table.data { width: 100%; border-collapse: collapse; margin: 0.5em 0 2em 0; font-size: 0.9em; text-align: left; }
+			table.data th, table.data td { border-bottom: 1px solid #ddd; padding: 0.5em 0.7em; vertical-align: top; }
+			table.data th { background: #f2f4ea; color: #333; font-weight: 600; }
+			figure.fig { margin: 0.5em 0 2em 0; }
+			figure.fig img { width: 100%; border-radius: 6px; display: block; }
+			figure.fig figcaption { font-size: 0.85em; color: #777; margin-top: 0.6em; text-align: left; line-height: 1.5; }
+			.row.figs > div { margin-bottom: 1em; }
+			.note { background: #f6f7ef; border-left: 4px solid #c9d84a; padding: 0.8em 1em; text-align: left; font-size: 0.92em; margin: 0 0 2em 0; }
+			.video-wrap { position: relative; width: 100%; max-width: 760px; margin: 0 auto 2em auto; padding-bottom: 42.75%; }
+			.video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+			#logo p { line-height: 1.6; }
+		</style>
+	</head>
+	<body>
+
+		<!-- Header -->
+			<div id="header">
+
+				<div class="top">
+
+					<!-- Logo -->
+						<div id="logo">
+							<h1 id="title">Follow Through</h1>
+							<p>Columbia University <br>
+								EECS E4764 Fall'26 <br>
+								Artificial Intelligence of Things<br>
+								Team 28 Project Report
+							</p>
+						</div>
+
+					<!-- Nav -->
+						<nav id="nav">
+							<ul>
+								<li><a href="#top" id="top-link" class="skel-layers-ignoreHref"><span class="icon fa-home">Abstract</span></a></li>
+								<li><a href="#motivation" id="motivation-link" class="skel-layers-ignoreHref"><span class="icon fa-lightbulb-o">Motivation</span></a></li>
+								<li><a href="#system" id="system-link" class="skel-layers-ignoreHref"><span class="icon fa-sitemap">System</span></a></li>
+								<li><a href="#results" id="results-link" class="skel-layers-ignoreHref"><span class="icon fa-bar-chart">Results</span></a></li>
+								<li><a href="#future" id="future-link" class="skel-layers-ignoreHref"><span class="icon fa-road">Future Work</span></a></li>
+								<li><a href="#references" id="references-link" class="skel-layers-ignoreHref"><span class="icon fa-book">References</span></a></li>
+								<li><a href="#team" id="team-link" class="skel-layers-ignoreHref"><span class="icon fa-user">Our Team</span></a></li>
+								<li><a href="#contact" id="contact-link" class="skel-layers-ignoreHref"><span class="icon fa-envelope">Contact</span></a></li>
+							</ul>
+						</nav>
+
+				</div>
+
+				<div class="bottom">
+
+					<!-- Social Icons -->
+						<ul class="icons">
+							<!-- TODO: put the GitHub repository URL in href -->
+							<li><a href="#" class="icon fa-github"><span class="label">Github</span></a></li>
+							<li><a href="#contact" class="icon fa-envelope"><span class="label">Contact</span></a></li>
+						</ul>
+
+				</div>
+
+			</div>
+
+		<!-- Main -->
+			<div id="main">
+
+				<!-- Intro -->
+					<section id="top" class="one dark cover">
+						<div class="container">
+
+								<!-- TODO: replace VIDEO_ID with the YouTube video ID after uploading (the part after watch?v=) -->
+								<div class="video-wrap">
+									<iframe src="https://www.youtube.com/embed/VIDEO_ID" frameborder="0" allowfullscreen></iframe>
+								</div>
+
+								<h2 class="alt">Follow Through: <strong>Swing smarter</strong></h2>
+								<p>Follow Through is a sensor module that mounts on the throat of a tennis racket and tells a player what every shot looked like. A piezo disc and a six-axis IMU feed a Feather ESP32 that detects each impact, runs an FFT on the vibration, and classifies the shot on the device with two small decision trees: forehand or backhand, and sweet-spot hit or mishit. Sessions are stored on the racket and uploaded to a Flask server on Google Cloud. There, a phone website shows shot counts, sweet-spot rate, swing speed and consistency. It also compares the player's shot mix with 359 professional players clustered from the public Match Charting Project. An LLM coach answers questions using database tool calls and a grounding check on every number it quotes. On unseen live swings, contact detection reached 81% and stroke detection 91%.</p>
+
+							<footer>
+								<a href="#motivation" class="button scrolly">Motivation</a>
+							</footer>
+
+						</div>
+					</section>
+
+				<!-- Motivation -->
+					<section id="motivation" class="two">
+						<div class="container report">
+
+							<header>
+								<h2>Motivation</h2>
+							</header>
+
+							<p>In tennis, where the ball meets the strings decides almost everything about a shot. A hit in the centre of the string bed (the "sweet spot") transfers energy cleanly and feels effortless. An off-centre or frame hit loses power, sprays the ball and sends a jolt into the arm. Coaches watch for exactly this, along with whether a player is relying on one stroke and avoiding another. But coaching time is limited and expensive. Most practice happens alone or with a friend, with no one measuring anything.</p>
+
+							<p>Existing racket sensors mostly count strokes and estimate swing speed. They don't tell a player whether contact was clean, and they leave interpretation to the player. We set out to build a low-cost (about $100 budget) system that:</p>
+							<ul>
+								<li>detects every shot and classifies the stroke on the racket itself, with no phone or internet needed while playing;</li>
+								<li>judges contact quality from the racket's vibration, not just the swing;</li>
+								<li>turns a session into clear statistics, and lets the player ask questions in plain English, with answers tied to their own data;</li>
+								<li>puts the player's game in context against real professional players, using public data.</li>
+							</ul>
+
+							<figure class="fig">
+								<img src="images/overview_poster.jpg" alt="Follow Through overview: current prototype, final product concept and mobile website" />
+								<figcaption>Project overview from our poster: the working prototype (left), a concept render of a future single enclosure (centre, not built) and the mobile website (right; the phone mockup is illustrative).</figcaption>
+							</figure>
+
+						</div>
+					</section>
+
+				<!-- System -->
+					<section id="system" class="three">
+						<div class="container report">
+
+							<header>
+								<h2>System</h2>
+							</header>
+
+							<h3>Architecture</h3>
+
+							<figure class="fig">
+								<img src="images/architecture.jpg" alt="System architecture diagram" />
+								<figcaption>Data flows from the racket sensors through on-device processing on the ESP32, then over HTTP to the cloud server, which powers the phone website and the LLM coach.</figcaption>
+							</figure>
+
+							<p>The system has three tiers:</p>
+							<ul>
+								<li><strong>On the racket:</strong> the ESP32 samples the IMU continuously and watches the piezo for an impact. When a hit is detected, it extracts features, runs both classifiers, flashes the LED and appends the shot to a file in flash memory. Everything needed to classify a shot happens here, so play doesn't depend on a network connection.</li>
+								<li><strong>Upload:</strong> when the player presses the button to end a session, the board uploads its stored shots to the server as JSON, in batches of 10 per request. If the upload fails, the shots stay in flash and are retried next time. On campus, where the Wi-Fi network requires an enterprise login, we uploaded the same files from a laptop to the same API.</li>
+								<li><strong>In the cloud:</strong> a Flask application on a Google Cloud VM stores shots in SQLite and computes session analytics. It serves the mobile website and answers coach questions through the Anthropic API.</li>
+							</ul>
+
+							<h3>Technical Components</h3>
+
+							<h4>Hardware</h4>
+							<table class="data">
+								<tr><th>Component</th><th>Role</th></tr>
+								<tr><td>Adafruit Feather ESP32 V2 (MicroPython)</td><td>Sampling, feature extraction, on-device inference, logging, Wi-Fi upload</td></tr>
+								<tr><td>SparkFun Micro 6DoF BMI270 IMU (I²C, Qwiic)</td><td>3-axis gyroscope and accelerometer; swing direction, speed and timing</td></tr>
+								<tr><td>Piezo disc, taped to the racket frame</td><td>Measures the frame's vibration at impact</td></tr>
+								<tr><td>Bias and protection circuit on a protoboard</td><td>1 MΩ / 1 MΩ divider biases the piezo to mid-rail (about 1.65 V) so both halves of the vibration can be read on ADC pin A2. Two Schottky diodes clamp spikes, and a 10 kΩ series resistor limits current into the pin</td></tr>
+								<tr><td>LiPo battery</td><td>Portable power through the Feather's JST connector</td></tr>
+								<tr><td>On-board LED and user button</td><td>Button starts and stops a session; LED confirms each detected hit and the upload result</td></tr>
+							</table>
+
+							<h4>Embedded sensing pipeline</h4>
+							<ul>
+								<li><strong>IMU buffer:</strong> the gyroscope and accelerometer are read at 100 Hz into a rolling 800 ms buffer, so the board always has the swing leading up to an impact.</li>
+								<li><strong>Impact trigger:</strong> the piezo baseline is tracked slowly. A capture starts only on a positive spike above that baseline, and only if the gyro shows a real swing (at least 150 °/s). Taps and bumps are therefore ignored. A 600 ms refractory period stops one hit from triggering twice.</li>
+								<li><strong>Vibration capture:</strong> 256 piezo samples at 2 kHz (128 ms) are recorded after the trigger.</li>
+								<li><strong>Feature extraction:</strong> runs on the board, using the same code as the training pipeline (checked with a feature-parity script).</li>
+								<li><strong>Logging:</strong> each shot is streamed straight to a JSON-lines file in flash. Building the full record in RAM had caused out-of-memory crashes after a few shots.</li>
+								<li><strong>Two modes:</strong> <em>collect</em> mode stores raw windows and the current labels for training; <em>coach</em> mode stores only the features and predictions.</li>
+							</ul>
+
+							<h4>Features</h4>
+							<table class="data">
+								<tr><th>Model</th><th>Features</th></tr>
+								<tr><td>Stroke (forehand / backhand)</td><td>Direction of racket rotation: the gyroscope vector averaged over the last 10 samples (100 ms) before impact, normalised to unit length (g<sub>x</sub>, g<sub>y</sub>, g<sub>z</sub>). Swing speed, peak acceleration and swing duration are also computed for the website.</td></tr>
+								<tr><td>Contact (sweet spot / mishit)</td><td>The piezo window is half-wave rectified around its median, which makes it robust to drift in the bias level. An FFT then gives the share of energy in three bands: 50–150 Hz, 150–300 Hz and 300–600 Hz. Ring-down (decay) time is measured from the envelope.</td></tr>
+							</table>
+
+							<h4>On-device machine learning</h4>
+							<ul>
+								<li><strong>Data collection:</strong> we recorded our own labelled sessions in collect mode, one label per block of swings (for example, a block of forehands, or centre hits followed by frame hits).</li>
+								<li><strong>Cleaning:</strong> a filtering step removes recordings where the piezo shows almost no vibration (peak under 80 ADC counts above the median) or is stuck at the rail. It also removes "swings" under 150 °/s and whole sessions recorded while a sensor wire was loose (see Lessons below).</li>
+								<li><strong>Training:</strong> scikit-learn decision trees with maximum depth 4. Trees suit our small dataset, and each decision can be read and checked.</li>
+								<li><strong>Deployment:</strong> an export script converts each trained tree into plain nested if/else statements in <code>models.py</code>. This runs in MicroPython with no libraries and needs almost no memory or time per shot.</li>
+							</ul>
+
+							<h4>Cloud server and website</h4>
+							<ul>
+								<li><strong>Server:</strong> Flask with gunicorn under systemd, on a Google Cloud e2-small VM (Ubuntu 22.04, static IP). Shots are stored in SQLite.</li>
+								<li><strong>API:</strong> <code>POST /api/shots</code> (upload), <code>GET /api/sessions</code>, <code>GET /api/sessions/&lt;id&gt;</code> (shots, analytics and pro comparison) and <code>POST /api/coach</code>.</li>
+								<li><strong>Analytics:</strong> stroke counts, sweet-spot rate, swing-speed trend and and a 0–100 consistency score. The score combines how steady swing speed, peak acceleration and swing duration are (each scored from its coefficient of variation) with the sweet-spot rate. A fatigue curve splits the session into 10-minute blocks.</li>
+								<li><strong>Website:</strong> a mobile-first page built with Chart.js. It works in any phone browser, with no app to install.</li>
+							</ul>
+
+							<h4>Professional-player comparison</h4>
+							<p>We used Jeff Sackmann's public Match Charting Project, which records shot-by-shot data from professional matches. For every player with enough charted matches, we computed their shot mix: the share of forehands, backhands, volleys and serves. The shares were standardised and clustered with k-means (k = 4), separately for men (359 players, silhouette 0.32) and women (285 players, silhouette 0.33). The clusters correspond to recognisable styles such as "Forehand-dominant baseliner", "Backhand-heavy baseliner", "Big server" and "Serve-and-volley / net player". A player's session is projected into the same space and matched to the nearest style and the three nearest pros. The result includes a confidence value and the stroke that differs most from that style, plus a warning when the comparison shouldn't be trusted (for example, for drill sessions rather than free play).</p>
+
+							<h4>LLM coach</h4>
+							<p>The coach uses Claude through the Anthropic API. It is built so the model can't simply make things up:</p>
+							<ul>
+								<li><strong>Tool calls:</strong> the model has five tools that query the database. They return a session summary, per-stroke statistics, a fatigue curve, the session history and the pro-style comparison. The model decides which to call, in a loop of up to five turns.</li>
+								<li><strong>Notes retrieval:</strong> relevant coaching notes (for example, on sweet-spot technique) are retrieved by keyword overlap and added to the prompt with their source.</li>
+								<li><strong>Grounding check:</strong> after the model answers, every number of 10 or more (and every decimal) in its text is compared with the numbers returned by the tools and notes, including percentages written from fractions. The page then labels the answer "numbers checked against your data" or lists the numbers it could not verify.</li>
+							</ul>
+
+							<h3>Prototype</h3>
+
+							<div class="row figs">
+								<div class="6u 12u$(mobile)">
+									<figure class="fig">
+										<img src="images/sensor_layout.jpg" alt="Labelled sensor layout on the racket throat" />
+										<figcaption>Sensor layout on the racket throat. The parts sit close to the grip so the head stays light and the swing feels normal.</figcaption>
+									</figure>
+								</div>
+								<div class="6u$ 12u$(mobile)">
+									<figure class="fig">
+										<img src="images/mount_closeup.jpg" alt="Close-up of the piezo, IMU and wiring on the racket" />
+										<figcaption>Close-up of the mounted prototype: piezo disc on the frame, IMU board on the throat, wiring with strain relief.</figcaption>
+									</figure>
+								</div>
+							</div>
+							<div class="row figs">
+								<div class="6u 12u$(mobile)">
+									<figure class="fig">
+										<img src="images/protoboard.jpg" alt="Protoboard with the piezo bias and protection circuit" />
+										<figcaption>Protoboard with the piezo bias divider, clamp diodes and series resistor, stacked on the Feather ESP32.</figcaption>
+									</figure>
+								</div>
+								<div class="6u$ 12u$(mobile)">
+									<figure class="fig">
+										<img src="images/racket_full.jpg" alt="Full racket with the prototype mounted" />
+										<figcaption>The complete prototype: piezo on the frame, IMU on the left throat, ESP32, protoboard and 400 mAh LiPo strapped above the grip.</figcaption>
+									</figure>
+								</div>
+							</div>
+
+						</div>
+					</section>
+
+				<!-- Results -->
+					<section id="results" class="two">
+						<div class="container report">
+
+							<header>
+								<h2>Results</h2>
+							</header>
+
+							<h3>Evaluation setup</h3>
+							<p>All data was recorded by one player with one racket, indoors in a lab hallway, because we had no court access and the weather was poor. Swings were labelled in blocks. We evaluated in two ways:</p>
+							<ul>
+								<li><strong>Offline:</strong> 5-fold cross-validation on the cleaned training data.</li>
+								<li><strong>Live:</strong> new swings that the models had never seen, classified on the racket in coach mode and checked against what was actually hit.</li>
+							</ul>
+
+							<h3>Classification accuracy</h3>
+
+							<figure class="fig">
+								<img src="images/live_results.jpg" alt="Live accuracy bar chart" />
+								<figcaption>Accuracy on unseen live swings. Changing the stroke feature from a single peak gyroscope sample to a 100 ms average raised stroke accuracy from 69% to 91% on the same 32 swings.</figcaption>
+							</figure>
+
+							<table class="data">
+								<tr><th>Model</th><th>Offline (5-fold CV)</th><th>Live, unseen swings</th></tr>
+								<tr><td>Contact: sweet spot vs mishit</td><td>85% (41 hits; precision and recall about 0.85 for both classes)</td><td>81% (26 of 32)</td></tr>
+								<tr><td>Stroke, first model (gyro at peak rotation)</td><td>87%</td><td>69% (22 of 32)</td></tr>
+								<tr><td>Stroke, final model (100 ms average direction)</td><td>about 88%</td><td>91% (29 of 32, held out); retest 18 of 18 recorded shots</td></tr>
+							</table>
+
+							<p><strong>Why the stroke model improved.</strong> The first stroke model read the gyroscope at the single sample of peak rotation, which is noisy. Several live forehands had a rotation at that instant that looked like a backhand. Averaging the rotation direction over the 100 ms before impact gives a steadier description of the swing. We tested candidate window lengths with the live swings held out of training: windows of 80–120 ms all scored 29–30 out of 32, so the gain doesn't depend on one lucky setting. The firmware and training code were changed together, so the board computes exactly the feature the model was trained on. In a final retest, 10 forehands and 8 recorded backhands were all classified correctly. Two further backhands were not picked up by the impact trigger.</p>
+
+							<h3>What the piezo hears</h3>
+
+							<figure class="fig">
+								<img src="images/piezo_waveforms.jpg" alt="Piezo waveforms for a sweet-spot hit and a mishit" />
+								<figcaption>Piezo signal after impact for a sweet-spot hit (left) and a frame hit (right), from the live test. The sweet-spot hit rings longer; the mishit is a short, low-frequency thud.</figcaption>
+							</figure>
+
+							<figure class="fig">
+								<img src="images/fft_bands.jpg" alt="FFT band energy comparison" />
+								<figcaption>Share of vibration energy per FFT band, averaged over all 32 live-test hits. Sweet-spot hits put more energy in 150–300 Hz (16% vs 9%); mishits put more into the low 50–150 Hz band (24% vs 18%). These are the features the contact model uses.</figcaption>
+							</figure>
+
+							<h3>Website and coach</h3>
+							<div class="row figs">
+								<div class="6u 12u$(mobile)">
+									<figure class="fig">
+										<img src="images/web_session.jpg" alt="Session page for session 43" />
+										<figcaption>Session 43 from our live test, as it appears on a phone: shot counts, sweet-spot rate (83%), consistency score and swing speed for every shot.</figcaption>
+									</figure>
+								</div>
+								<div class="6u$ 12u$(mobile)">
+									<figure class="fig">
+										<img src="images/web_coach.jpg" alt="Pro-style comparison and LLM coach answer" />
+										<figcaption>The same session compared with the pro styles (closest: forehand-dominant baseliner, confidence 0.51), and the coach's answer. Every number it quotes comes from the database tools.</figcaption>
+									</figure>
+								</div>
+							</div>
+
+							<h3>Challenges and lessons</h3>
+							<ul>
+								<li><strong>Faulty wiring corrupts data silently.</strong> Twice, a loose ground or bias connection made the piezo read either a flat signal or one stuck at the top of the ADC range. These recordings looked like ordinary data and had quietly entered the training set. We re-soldered the joints with strain relief, added automatic checks that reject dead or saturated windows, and excluded the affected sessions.</li>
+								<li><strong>Memory on the microcontroller.</strong> Sessions crashed after about four shots with a <code>MemoryError</code>. Streaming each shot to flash and calling the garbage collector after every shot fixed it.</li>
+								<li><strong>Matching features on the board and the laptop.</strong> Every feature change had to be made in both the MicroPython and the Python code. A parity script checks that they produce the same numbers.</li>
+								<li><strong>Campus networking.</strong> The ESP32 could not easily join Columbia's enterprise Wi-Fi, so during testing sessions were uploaded from a laptop to the same API.</li>
+							</ul>
+
+							<h3>Limitations</h3>
+							<ul>
+								<li>One player, one racket and a small dataset (on the order of a hundred labelled shots). Results may not carry over to other players or rackets.</li>
+								<li>Testing was indoors with controlled hits, not in real rallies on a court.</li>
+								<li>Contact is binary (sweet spot or mishit). The system can't yet say where on the strings the ball hit.</li>
+								<li>Only forehands and backhands are classified; serves and volleys are not.</li>
+								<li>Battery life has not been measured.</li>
+							</ul>
+
+						</div>
+					</section>
+
+				<!-- Future work -->
+					<section id="future" class="three">
+						<div class="container report">
+
+							<header>
+								<h2>Future Work</h2>
+							</header>
+							<ul>
+								<li><strong>A compact enclosure</strong> holding the electronics and battery in one case on the throat, replacing the taped prototype.</li>
+								<li><strong>Locating impact on the string bed.</strong> Yuhui has started prototyping zone localisation from the piezo response. So far this has been explored only with simulated data, and it is not yet part of the firmware.</li>
+								<li><strong>More players, on a court,</strong> to measure how well the models generalise, and to add serve detection.</li>
+								<li><strong>Battery and robustness testing</strong> over full-length sessions.</li>
+							</ul>
+
+						</div>
+					</section>
+
+				<!-- References -->
+					<section id="references" class="two">
+						<div class="container report">
+
+							<header>
+								<h2>References</h2>
+							</header>
+							<ul>
+								<li>J. Sackmann, <em>Tennis Match Charting Project</em>, GitHub, CC BY-NC-SA 4.0. <a href="https://github.com/JeffSackmann/tennis_MatchChartingProject">github.com/JeffSackmann/tennis_MatchChartingProject</a></li>
+								<li>Bosch Sensortec, <em>BMI270 Sensor API</em> (configuration file, BSD-3 licence). <a href="https://github.com/boschsensortec/BMI270_SensorAPI">github.com/boschsensortec/BMI270_SensorAPI</a></li>
+								<li>Adafruit, <em>Adafruit ESP32 Feather V2</em>. <a href="https://learn.adafruit.com/adafruit-esp32-feather-v2">learn.adafruit.com/adafruit-esp32-feather-v2</a></li>
+								<li>MicroPython. <a href="https://micropython.org">micropython.org</a></li>
+								<li>F. Pedregosa et al., "Scikit-learn: Machine Learning in Python," <em>Journal of Machine Learning Research</em>, 12, pp. 2825–2830, 2011.</li>
+								<li>Anthropic, <em>Tool use with Claude</em>. <a href="https://docs.claude.com">docs.claude.com</a></li>
+								<li>Flask. <a href="https://flask.palletsprojects.com">flask.palletsprojects.com</a></li>
+								<li>Chart.js. <a href="https://www.chartjs.org">chartjs.org</a></li>
+								<li>Site template: Prologue by HTML5 UP. <a href="http://html5up.net">html5up.net</a></li>
+							</ul>
+
+						</div>
+					</section>
+
+				<!-- Team -->
+					<section id="team" class="three">
+						<div class="container">
+
+							<header>
+								<h2>Our Team</h2>
+							</header>
+
+							<div class="row">
+								<div class="4u 12u$(mobile)">
+									<article class="item">
+										<a href="#" class="image fit"><img src="images/kimberly.jpg" alt="Kimberly Braganza" /></a>
+										<header>
+											<h3>Kimberly Braganza</h3>
+											<p>MS Computer Engineering · kb3643<br>Embedded system, hardware and sensing pipeline</p>
+										</header>
+									</article>
+								</div>
+								<div class="4u 12u$(mobile)">
+									<article class="item">
+										<a href="#" class="image fit"><img src="images/gigi.jpg" alt="Gigi Davila" /></a>
+										<header>
+											<h3>Gigi Davila</h3>
+											<p>MS Artificial Intelligence · gd2788<br>Cloud, website, pro-style analytics and LLM coach</p>
+										</header>
+									</article>
+								</div>
+								<div class="4u$ 12u$(mobile)">
+									<article class="item">
+										<a href="#" class="image fit"><img src="images/yuhui.jpg" alt="Yuhui Liu" /></a>
+										<header>
+											<h3>Yuhui Liu</h3>
+											<p>MS Electrical Engineering · yl4662<br>Signal processing, machine learning and impact localisation</p>
+										</header>
+									</article>
+								</div>
+							</div>
+
+						</div>
+					</section>
+
+				<!-- Contact -->
+					<section id="contact" class="four">
+						<div class="container">
+
+							<header>
+								<h2>Contact</h2>
+							</header>
+
+							<p align="left">
+								<strong>Kimberly Braganza: </strong>kb3643</br>
+								<strong>Gigi Davila: </strong>gd2788</br>
+								<strong>Yuhui Liu: </strong>yl4662</br>
+							</br>
+								<strong>Columbia University </strong><a href="http://www.ee.columbia.edu">Department of Electrical Engineering</a><br>
+								<strong>Instructor:</strong> <a href="https://www.engineering.columbia.edu/faculty-staff/directory/xiaofan-fred-jiang">Professor Xiaofan (Fred) Jiang</a>
+							</p>
+
+						</div>
+					</section>
+
+			</div>
+
+		<!-- Footer -->
+			<div id="footer">
+
+				<!-- Copyright -->
+					<ul class="copyright">
+						<li>&copy; Follow Through, Team 28 | EECS E4764 Fall 2026</li><li>Design: <a href="http://html5up.net">HTML5 UP</a></li>
+					</ul>
+
+			</div>
+
+		<!-- Scripts -->
+			<script src="assets/js/jquery.min.js"></script>
+			<script src="assets/js/jquery.scrolly.min.js"></script>
+			<script src="assets/js/jquery.scrollzer.min.js"></script>
+			<script src="assets/js/skel.min.js"></script>
+			<script src="assets/js/util.js"></script>
+			<!--[if lte IE 8]><script src="assets/js/ie/respond.min.js"></script><![endif]-->
+			<script src="assets/js/main.js"></script>
+
+	</body>
+</html>

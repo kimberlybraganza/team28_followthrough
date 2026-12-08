@@ -3,3 +3,4 @@ firmware/config.py
 __pycache__/
 data/labeled/
 cloud/.env
+data/raw/
