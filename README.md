@@ -7,7 +7,7 @@ shots, classifies strokes, judges sweet-spot contact with an on-device FFT, uplo
 Cloud VM, and shows stats plus an LLM coach on a phone website.
 
 
-**Demo video:** https://youtu.be/-0dZI0M0WEw
+**Demo video:** https://youtu.be/3PUAKELXOYc
 **Report website:** https://kimberlybraganza.github.io/team28_followthrough/
 
 ## Results (live tests on unseen swings, one player)
