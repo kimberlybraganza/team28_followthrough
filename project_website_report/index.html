@@ -70,8 +70,7 @@
 
 					<!-- Social Icons -->
 						<ul class="icons">
-							<!-- TODO: put the GitHub repository URL in href -->
-							<li><a href="#" class="icon fa-github"><span class="label">Github</span></a></li>
+							<li><a href="https://github.com/kimberlybraganza/team28_followthrough" class="icon fa-github"><span class="label">Github</span></a></li>
 							<li><a href="#contact" class="icon fa-envelope"><span class="label">Contact</span></a></li>
 						</ul>
 
@@ -86,9 +85,8 @@
 					<section id="top" class="one dark cover">
 						<div class="container">
 
-								<!-- TODO: replace VIDEO_ID with the YouTube video ID after uploading (the part after watch?v=) -->
-								<div class="video-wrap">
-									<iframe src="https://www.youtube.com/embed/VIDEO_ID" frameborder="0" allowfullscreen></iframe>
+																<div class="video-wrap">
+									<iframe src="https://www.youtube.com/embed/3PUAKELXOYc" title="Follow Through demo video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 								</div>
 
 								<h2 class="alt">Follow Through: <strong>Swing smarter</strong></h2>
@@ -96,6 +94,7 @@
 
 							<footer>
 								<a href="#motivation" class="button scrolly">Motivation</a>
+								<a href="https://github.com/kimberlybraganza/team28_followthrough" class="button">Code on GitHub</a>
 							</footer>
 
 						</div>
@@ -161,6 +160,11 @@
 								<tr><td>LiPo battery</td><td>Portable power through the Feather's JST connector</td></tr>
 								<tr><td>On-board LED and user button</td><td>Button starts and stops a session; LED confirms each detected hit and the upload result</td></tr>
 							</table>
+
+							<figure class="fig">
+								<img src="images/full_circuit.jpg" alt="Final circuit diagram" />
+								<figcaption>Final circuit. The BMI270 connects over Qwiic / STEMMA QT (I²C). The piezo front end on the protoboard biases the signal to about 1.65 V and clamps spikes before ADC pin A2 / GPIO34. The LiPo plugs into the Feather's JST jack.</figcaption>
+							</figure>
 
 							<h4>Embedded sensing pipeline</h4>
 							<ul>
@@ -232,7 +236,7 @@
 								<div class="6u$ 12u$(mobile)">
 									<figure class="fig">
 										<img src="images/racket_full.jpg" alt="Full racket with the prototype mounted" />
-										<figcaption>The complete prototype on the racket.</figcaption>
+										<figcaption>The complete prototype: piezo on the frame, IMU on the left throat, ESP32, protoboard and 400 mAh LiPo strapped above the grip.</figcaption>
 									</figure>
 								</div>
 							</div>
@@ -264,9 +268,9 @@
 
 							<table class="data">
 								<tr><th>Model</th><th>Offline (5-fold CV)</th><th>Live, unseen swings</th></tr>
-								<tr><td>Contact: sweet spot vs mishit</td><td>85% (41 hits; precision and recall about 0.85 for both classes)</td><td>81% (26 of 32)</td></tr>
+								<tr><td>Contact: sweet spot vs mishit</td><td>83% (70 hits; F1 0.86 sweet, 0.79 mishit)</td><td>81% (26 of 32)</td></tr>
 								<tr><td>Stroke, first model (gyro at peak rotation)</td><td>87%</td><td>69% (22 of 32)</td></tr>
-								<tr><td>Stroke, final model (100 ms average direction)</td><td>about 88%</td><td>91% (29 of 32, held out); retest 18 of 18 recorded shots</td></tr>
+								<tr><td>Stroke, final model (100 ms average direction)</td><td>86% (115 swings; F1 0.91 forehand, 0.71 backhand)</td><td>91% (29 of 32, held out); retest 18 of 18 recorded shots</td></tr>
 							</table>
 
 							<p><strong>Why the stroke model improved.</strong> The first stroke model read the gyroscope at the single sample of peak rotation, which is noisy. Several live forehands had a rotation at that instant that looked like a backhand. Averaging the rotation direction over the 100 ms before impact gives a steadier description of the swing. We tested candidate window lengths with the live swings held out of training: windows of 80–120 ms all scored 29–30 out of 32, so the gain doesn't depend on one lucky setting. The firmware and training code were changed together, so the board computes exactly the feature the model was trained on. In a final retest, 10 forehands and 8 recorded backhands were all classified correctly. Two further backhands were not picked up by the impact trigger.</p>
@@ -285,26 +289,19 @@
 
 							<h3>Website and coach</h3>
 							<div class="row figs">
-								<div class="4u 12u$(mobile)">
+								<div class="6u 12u$(mobile)">
 									<figure class="fig">
-										<img src="images/web_session.jpg" alt="Session page" />
-										<figcaption>Session page: counts, sweet-spot rate, consistency and swing-speed trend.</figcaption>
+										<img src="images/web_session.jpg" alt="Session page for session 43" />
+										<figcaption>Session 43 from our live test, as it appears on a phone: shot counts, sweet-spot rate (83%), consistency score and swing speed for every shot.</figcaption>
 									</figure>
 								</div>
-								<div class="4u 12u$(mobile)">
+								<div class="6u$ 12u$(mobile)">
 									<figure class="fig">
-										<img src="images/web_coach.jpg" alt="Coach answer with numbers checked" />
-										<figcaption>A coach answer that passed the grounding check ("numbers checked against your data").</figcaption>
-									</figure>
-								</div>
-								<div class="4u$ 12u$(mobile)">
-									<figure class="fig">
-										<img src="images/web_pros.jpg" alt="Pro-style comparison answer" />
-										<figcaption>Pro-style comparison. Here the grounding check flags one number it could not verify.</figcaption>
+										<img src="images/web_coach.jpg" alt="Pro-style comparison and LLM coach answer" />
+										<figcaption>The same session compared with the pro styles (closest: forehand-dominant baseliner, confidence 0.51), and the coach's answer. Every number it quotes comes from the database tools.</figcaption>
 									</figure>
 								</div>
 							</div>
-							<p class="note">These screenshots show a sample session generated with our server test script, which includes serves and volleys. The racket itself classifies only forehands and backhands.</p>
 
 							<h3>Challenges and lessons</h3>
 							<ul>
@@ -420,7 +417,8 @@
 								<strong>Yuhui Liu: </strong>yl4662</br>
 							</br>
 								<strong>Columbia University </strong><a href="http://www.ee.columbia.edu">Department of Electrical Engineering</a><br>
-								<strong>Instructor:</strong> <a href="https://www.engineering.columbia.edu/faculty-staff/directory/xiaofan-fred-jiang">Professor Xiaofan (Fred) Jiang</a>
+								<strong>Instructor:</strong> <a href="https://www.engineering.columbia.edu/faculty-staff/directory/xiaofan-fred-jiang">Professor Xiaofan (Fred) Jiang</a><br>
+								<strong>Code:</strong> <a href="https://github.com/kimberlybraganza/team28_followthrough">github.com/kimberlybraganza/team28_followthrough</a>
 							</p>
 
 						</div>

@@ -7,7 +7,7 @@ A sensor module on the throat of a tennis racket. A piezo disc and a BMI270 IMU 
 
 - **Demo video:** https://youtu.be/3PUAKELXOYc
 - **Report website:** https://kimberlybraganza.github.io/team28_followthrough/ (source in `docs/`)
-- **Designs:** `designs/` (architecture, circuit schematic, sensor layout, photos, poster, video slides)
+- **Designs:** `designs/` (architecture, final circuit diagram, piezo schematic, sensor layout, photos, poster, video slides)
 
 ## Results
 
@@ -36,7 +36,7 @@ One player, one racket, indoor controlled hits. Full metrics: `ml/results/metric
 |---|---|
 | Adafruit Feather ESP32 V2 | MicroPython; on-board LED (GPIO13) and user button (GPIO38) |
 | SparkFun Micro 6DoF BMI270 IMU | I²C 0x68 via STEMMA QT/Qwiic; needs `bmi270_config.bin` on the board |
-| Piezo disc | Taped to the racket frame; bias and protection circuit in `designs/piezo_circuit.png` |
+| Piezo disc | Taped to the racket frame; full wiring in `designs/full_circuit.png` |
 | 2 × 1 MΩ, 1 × 10 kΩ, 2 × Schottky diodes | On a protoboard; wiring table in `firmware/README.md` |
 | 3.7 V 400 mAh LiPo | Feather JST jack |
 
